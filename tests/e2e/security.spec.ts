@@ -272,3 +272,27 @@ for (const viewport of viewports) {
     await saveScreen(page, `privacy-${viewport.width}`);
   });
 }
+
+test("server action probes are turned away before they reach Next", async ({ request }) => {
+  for (const path of [
+    "/",
+    "/privacy",
+    "/api/health",
+    "/missing",
+    "/email/missing",
+    "/email/logo-mark.png",
+    "/icon.svg",
+    "/_next/static/missing.js",
+  ]) {
+    const response = await request.post(path, {
+      headers: { "next-action": "y", "content-type": "text/plain;charset=UTF-8" },
+      data: "[]",
+    });
+    expect(response.status(), path).toBe(404);
+    expect(await response.text(), path).toBe("");
+    const headers = response.headers();
+    expect(headers["content-security-policy"], path).toContain("default-src 'none'");
+    expect(headers["x-content-type-options"], path).toBe("nosniff");
+    expect(headers["cache-control"], path).toBe("no-store");
+  }
+});

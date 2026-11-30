@@ -59,10 +59,77 @@ describe("analytics relay limit", () => {
   });
 });
 
+describe("server action probes", () => {
+  const probePaths = ["/", "/privacy", "/api/subscribe", "/confirm/broken", "/stats/api/send"];
+
+  function probe(path: string, method = "POST") {
+    return new NextRequest(`https://velve.test${path}`, {
+      method,
+      headers: { "x-real-ip": "198.51.100.70", "next-action": "y" },
+      ...(method === "POST" ? { body: "[]" } : {}),
+    });
+  }
+
+  it("answers an empty 404 with the resource policy on every path", async () => {
+    const proxy = await loadProxy();
+    for (const path of probePaths) {
+      const response = proxy(probe(path));
+      expect(response.status, path).toBe(404);
+      expect(await response.text(), path).toBe("");
+      expect(response.headers.get("cache-control"), path).toBe("no-store");
+      expect(response.headers.get("content-security-policy"), path).toContain("default-src 'none'");
+      expect(response.headers.get("x-content-type-options"), path).toBe("nosniff");
+      expect(response.headers.get("x-middleware-next"), path).toBeNull();
+    }
+    expect(proxy(probe("/", "GET")).status).toBe(404);
+  });
+
+  it("logs one event without path, address or header value", async () => {
+    const proxy = await loadProxy();
+    const write = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    try {
+      proxy(probe("/confirm/secret-token-value"));
+      const lines = write.mock.calls.map(([line]) => String(line));
+      expect(lines).toHaveLength(1);
+      const entry = JSON.parse(lines[0] ?? "") as Record<string, unknown>;
+      expect(Object.keys(entry).sort()).toEqual(["event", "time"]);
+      expect(entry.event).toBe("server_action_probe");
+      expect(lines[0]).not.toMatch(/198\.51|secret-token|confirm/);
+    } finally {
+      write.mockRestore();
+    }
+  });
+
+  it("does not count probes against the link limit", async () => {
+    const proxy = await loadProxy({ LINK_LIMIT_PER_IP: "1" });
+    const write = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    try {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        expect(proxy(probe("/confirm/broken")).status).toBe(404);
+      }
+    } finally {
+      write.mockRestore();
+    }
+    expect(proxy(requestFrom("198.51.100.70", "/confirm/broken", "GET")).status).toBe(200);
+  });
+
+  it("leaves requests without the header alone", async () => {
+    const proxy = await loadProxy();
+    expect(proxy(requestFrom("198.51.100.71", "/", "GET")).status).toBe(200);
+  });
+});
+
 describe("proxy matcher", () => {
-  const parsed = config.matcher.map(({ source }) => tryToParsePath(source));
-  const patterns = parsed.map(({ regexStr }) => new RegExp(regexStr ?? "^$"));
-  const runsProxy = (path: string) => patterns.some((pattern) => pattern.test(path));
+  const matchers = config.matcher.map((matcher) => ({
+    ...tryToParsePath(matcher.source),
+    headers: "has" in matcher ? matcher.has.map(({ key }) => key) : [],
+  }));
+  const runsProxy = (path: string, headers: string[] = []) =>
+    matchers.some(
+      ({ regexStr, headers: required }) =>
+        new RegExp(regexStr ?? "^$").test(path) && required.every((key) => headers.includes(key)),
+    );
+  const parsed = matchers;
 
   it("compiles with the path-to-regexp of the installed Next.js", () => {
     for (const { route, error, regexStr } of parsed) {
@@ -103,6 +170,20 @@ describe("proxy matcher", () => {
       "/email.html",
     ]) {
       expect(runsProxy(path), path).toBe(true);
+    }
+  });
+
+  it("runs on every path, assets included, when a request carries next-action", () => {
+    for (const path of [
+      "/",
+      "/_next/static/chunks/main.js",
+      "/_next/image",
+      "/email/missing",
+      "/icon.svg",
+      "/apple-icon.png",
+      "/opengraph-image.png",
+    ]) {
+      expect(runsProxy(path, ["next-action"]), path).toBe(true);
     }
   });
 });

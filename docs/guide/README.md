@@ -8,17 +8,17 @@ A visitor leaves an email address and, if they like, a first name. Nothing is st
 
 ## Where things are
 
-| Path              | What it holds                                                                  |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `src/app/`        | Pages and API routes. The App Router maps folders to URLs.                     |
-| `src/components/` | The page shell, form, notices and message pages.                               |
-| `src/content/`    | Every user-facing string (`copy.ts`) and the legal texts (`legal.ts`).         |
-| `src/lib/`        | Code shared by browser and server: email checks, name cleaning, analytics.     |
-| `src/server/`     | Server-only code: configuration, tokens, limits, the Brevo client, the flows.  |
-| `src/proxy.ts`    | Runs before every request: security headers, nonce, link and analytics limits. |
-| `emails/`         | Mail copy, the table layout, and the generated Brevo update template.          |
-| `scripts/`        | The custom gates and asset rendering.                                          |
-| `tests/`          | Vitest unit tests, Playwright end-to-end tests and the Brevo mock.             |
+| Path              | What it holds                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------- |
+| `src/app/`        | Pages and API routes. The App Router maps folders to URLs.                                           |
+| `src/components/` | The page shell, form, notices and message pages.                                                     |
+| `src/content/`    | Every user-facing string (`copy.ts`) and the legal texts (`legal.ts`).                               |
+| `src/lib/`        | Code shared by browser and server: email checks, name cleaning, analytics.                           |
+| `src/server/`     | Server-only code: configuration, tokens, limits, the Brevo client, the flows.                        |
+| `src/proxy.ts`    | Runs before every request: security headers, nonce, link and analytics limits, server action probes. |
+| `emails/`         | Mail copy, the table layout, and the generated Brevo update template.                                |
+| `scripts/`        | The custom gates and asset rendering.                                                                |
+| `tests/`          | Vitest unit tests, Playwright end-to-end tests and the Brevo mock.                                   |
 
 ## Signing up
 
@@ -35,6 +35,8 @@ The welcome mail links to `/unsubscribe/<token>`, which asks once and then delet
 ## Protection
 
 Limits apply at three levels in the app: per network for sign-ups, per mailbox for confirmation mails, and per day for all mails together. The client address comes from `X-Real-IP`, which Scaleway sets. Link, webhook and analytics routes have their own per-network limits in the proxy. Network keys are HMACs of the client address with a salt that changes every UTC day, and IPv6 addresses count per /64. Raw addresses, names, emails and tokens are never stored or logged. The logs only carry event names and stable codes.
+
+The app has no server actions. Scanners still send requests with a `Next-Action` header to find them, so the proxy answers every such request with an empty 404 before Next sees it, on every path including the static assets, and logs `server_action_probe` without path, address or header value.
 
 Every page gets a nonce-based content security policy without `unsafe-inline`, and so does every path that only looks like a static asset. The end-to-end suite fails on any request to another origin, any cookie, any browser storage and any policy violation.
 

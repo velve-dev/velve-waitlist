@@ -194,3 +194,11 @@ The official Node images from Node 25 on ship without corepack, so `corepack ena
 CI already ran on pull requests, but nothing in the repository named the check that has to pass before a merge, and requiring `verify` and `image` one by one would break every time a job is added or renamed. The CI workflow now ends with a job `ci-passed` that needs every other CI job, runs with `if: always()` and fails unless every needed job reports `success`, so a failed, cancelled or skipped job blocks it. The owner makes `ci-passed` the single required status check for `main`. A unit test fails when a CI job is missing from its `needs` list.
 
 The deploy workflow was already gated: it runs on `workflow_run` of CI for `main` and only deploys when that run came from a push and concluded with `success`, which now includes `ci-passed`. Its steps and secrets are unchanged.
+
+## ADR 26: Turn away server action probes in the proxy
+
+**Status:** accepted, 2026-11-30, extends ADR 11 and ADR 13
+
+Scanners send requests with a `Next-Action` header and made-up IDs such as `y`, looking for Next.js server actions. The app has none, so Next answered "Server action not found." and wrote a multi-line error with a stack trace to the log for every probe, which buried the events that matter. The proxy now answers every request that carries the header, whatever the method, with an empty 404, the resource policy, the fixed security headers and `no-store`, before Next sees it, and logs a single `server_action_probe` line without path, address or header value. Probes are not counted against the link limits, because answering them costs nothing.
+
+The main proxy matcher skips the static and mail asset paths, so a second matcher entry runs the proxy on every path whenever the header is present. Unit tests check the answer, the log line and the matcher, and the end-to-end suite sends probes to pages, API routes and real and missing assets. If the app ever gains a server action, this check has to go first.

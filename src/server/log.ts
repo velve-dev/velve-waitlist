@@ -19,6 +19,7 @@ export type LogEvent =
   | "webhook_rejected"
   | "webhook_processed"
   | "link_rate_limited"
+  | "server_action_probe"
   | "config_invalid"
   | "upstream_failed"
   | "unexpected_error";
