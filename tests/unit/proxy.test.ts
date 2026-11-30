@@ -129,10 +129,9 @@ describe("proxy matcher", () => {
       ({ regexStr, headers: required }) =>
         new RegExp(regexStr ?? "^$").test(path) && required.every((key) => headers.includes(key)),
     );
-  const parsed = matchers;
 
   it("compiles with the path-to-regexp of the installed Next.js", () => {
-    for (const { route, error, regexStr } of parsed) {
+    for (const { route, error, regexStr } of matchers) {
       expect(error, route).toBeUndefined();
       expect(regexStr, route).toMatch(/^\^/);
     }
