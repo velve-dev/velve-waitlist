@@ -67,7 +67,7 @@ The deploy workflow does not run on a push:
 
 - **Gate:** it starts when CI completes on `main` and only deploys when that run was a push and concluded with success. It checks out exactly the commit CI tested, so a red or cancelled CI run never reaches production.
 - **One at a time:** the concurrency group `deploy` never runs two deploys in parallel and never cancels one that is running.
-- **Smoke check:** after Scaleway reports the new image as ready, the job calls the public `GET /api/health` on `https://velve.dev` and fails unless it answers 200 within six retries. The route needs no token, so nothing secret reaches the log.
+- **Smoke check:** after Scaleway reports the new image as ready, the job calls the public `GET /api/health` on `https://velve.dev` and fails unless it ends with exactly 200 within six attempts, following redirects. The route needs no token, so nothing secret reaches the log.
 
 `tests/unit/deploy-gate.test.ts` holds the workflow to these rules.
 

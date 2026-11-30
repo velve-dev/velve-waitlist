@@ -8,7 +8,7 @@ The waitlist runs as one Scaleway Serverless Container in the Amsterdam region (
 2. The image is pushed to GHCR as `ghcr.io/velve-dev/velve-waitlist` and to the private Scaleway registry as `rg.nl-ams.scw.cloud/levo-studio/velve-waitlist`, each with the tags `latest` and the commit SHA.
 3. The workflow checks with `docker buildx imagetools inspect` that both images are there and that `latest` points to the same digest as the SHA tag.
 4. Only then, and only once the repository variable `SCW_CONTAINER_ID` is set, does it point the container at the SHA tag through the Serverless Containers API and wait until Scaleway reports `ready` with that image. `error` or a timeout fails the job.
-5. Finally it calls the public `GET /api/health` on `https://velve.dev` and fails the job unless it answers 200 within six retries.
+5. Finally it calls the public `GET /api/health` on `https://velve.dev` and fails the job unless it ends with exactly 200 within six attempts, following redirects.
 
 ## Container
 

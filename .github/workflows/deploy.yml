@@ -98,6 +98,13 @@ jobs:
       - name: Check the live health route
         if: vars.SCW_CONTAINER_ID != ''
         run: |
-          curl --fail --silent --show-error --output /dev/null --max-time 10 \
-            --retry 6 --retry-delay 10 --retry-all-errors "$SITE_URL/api/health"
-          echo "$SITE_URL/api/health answers 200"
+          for attempt in 1 2 3 4 5 6; do
+            status=$(curl --silent --location --output /dev/null --max-time 10 --write-out '%{http_code}' "$SITE_URL/api/health" || true)
+            if [ "$status" = "200" ]; then
+              echo "$SITE_URL/api/health answers 200"
+              exit 0
+            fi
+            echo "Attempt $attempt: health route answered $status"
+            sleep 10
+          done
+          exit 1

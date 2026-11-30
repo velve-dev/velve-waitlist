@@ -39,9 +39,11 @@ describe("deploy gate", () => {
     expect(update).toBeGreaterThan(0);
     expect(smoke).toBeGreaterThan(update);
     const step = workflow.slice(smoke);
-    expect(step).toContain("--fail");
-    expect(step).toContain("--retry 6");
+    expect(step).toContain("for attempt in 1 2 3 4 5 6; do");
     expect(step).toContain('"$SITE_URL/api/health"');
+    expect(step).toContain("--location");
+    expect(step).toContain('if [ "$status" = "200" ]; then');
+    expect(step).not.toContain("--fail");
     expect(workflow).toMatch(/^ {2}SITE_URL: https:\/\/velve\.dev$/m);
   });
 });
