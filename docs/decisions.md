@@ -186,3 +186,11 @@ The owner chose Node 26.12.1 for local work, CI and the image, although Node 24 
 The official Node images from Node 25 on ship without corepack, so `corepack enable` no longer works in the image. Each stage that runs pnpm now copies `package.json` first and installs pnpm with `npm install --global --ignore-scripts` from the `packageManager` field, which stays the only place that names the pnpm version. npm picks the native pnpm binary for musl as an optional dependency, and the wrapper runs it without install scripts. The runtime stage installs nothing. `tests/unit/dockerfile.test.ts` fails when the image uses corepack, names a pnpm version of its own or pulls a base image without a digest.
 
 `@types/node` follows the runtime major, so it moves to the newest 26.x release with the runtime.
+
+## ADR 25: One required status check for main
+
+**Status:** accepted, 2026-11-30, extends ADR 16
+
+CI already ran on pull requests, but nothing in the repository named the check that has to pass before a merge, and requiring `verify` and `image` one by one would break every time a job is added or renamed. The CI workflow now ends with a job `ci-passed` that needs every other CI job, runs with `if: always()` and fails unless every needed job reports `success`, so a failed, cancelled or skipped job blocks it. The owner makes `ci-passed` the single required status check for `main`. A unit test fails when a CI job is missing from its `needs` list.
+
+The deploy workflow was already gated: it runs on `workflow_run` of CI for `main` and only deploys when that run came from a push and concluded with `success`, which now includes `ci-passed`. Its steps and secrets are unchanged.

@@ -40,3 +40,17 @@ jobs:
         with:
           persist-credentials: false
       - run: sh scripts/docker-check.sh
+
+  ci-passed:
+    if: always()
+    needs: [verify, image]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then exit 1; fi
+          done

@@ -54,4 +54,8 @@ Every secret and every tunable comes from the environment. `.env.example` lists 
 
 `pnpm verify` runs formatting, ESLint and knip, TypeScript, the comment, secret and copy checks, unit tests, the mail check, the production build with its legal guard, and the end-to-end suite with accessibility, privacy and header checks. The pre-push hook runs it before every push. `pnpm docker:check` builds and starts the image and runs in CI.
 
+CI runs on every pull request and on every push to `main`, with two jobs: `verify` runs `pnpm verify`, and `image` runs `pnpm docker:check`. A third job, `ci-passed`, waits for both and fails unless both succeeded, also when one of them failed or was cancelled. It is the one status check to require for `main`: in the repository settings, add a branch rule or ruleset for `main` that requires pull requests and the status check `ci-passed`. A new CI job joins its `needs` list, and `tests/unit/ci-workflow.test.ts` fails when one is missing, so the required check never has to change.
+
+The deploy workflow does not run on a push. It starts when CI completes on `main`, and its job only runs when that CI run was a push and finished successfully, so a red `verify` or `image` job never reaches production.
+
 Once a week Dependabot opens pull requests for new versions of the actions, the npm packages and the Node base image. They run through the same CI as every other pull request before the owner merges them.
