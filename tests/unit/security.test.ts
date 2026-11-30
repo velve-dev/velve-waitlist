@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createConfirmToken,
   createFormToken,
@@ -86,6 +86,22 @@ describe("rate limits", () => {
     expect(limiter.hit("a", 90_000).allowed).toBe(true);
   });
 
+  it("forgets hashed keys when no further request arrives", () => {
+    vi.useFakeTimers();
+    try {
+      const limiter = new WindowLimiter(1, 60_000);
+      limiter.hit("a", Date.now());
+      vi.advanceTimersByTime(30_000);
+      limiter.hit("b", Date.now());
+      vi.advanceTimersByTime(30_000);
+      expect(limiter.trackedKeys).toBe(1);
+      vi.advanceTimersByTime(30_000);
+      expect(limiter.trackedKeys).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps a released key's window until it passes", () => {
     const limiter = new WindowLimiter(2, 60_000);
     limiter.hit("a", 0);
@@ -154,6 +170,32 @@ describe("configuration", () => {
       ]);
       expect((error as Error).message).not.toContain("short");
     }
+  });
+
+  it("refuses limit windows longer than one day", () => {
+    const longWindows = {
+      ...testEnv,
+      SIGNUP_LIMIT_WINDOW_SECONDS: "86401",
+      CONFIRM_MAIL_INTERVAL_SECONDS: "172800",
+      LINK_LIMIT_WINDOW_SECONDS: "86401",
+      WEBHOOK_LIMIT_WINDOW_SECONDS: "86401",
+      ANALYTICS_LIMIT_WINDOW_SECONDS: "86401",
+    };
+    try {
+      readConfig(longWindows);
+      expect.unreachable();
+    } catch (error) {
+      expect((error as ConfigError).invalidKeys.sort()).toEqual([
+        "ANALYTICS_LIMIT_WINDOW_SECONDS",
+        "CONFIRM_MAIL_INTERVAL_SECONDS",
+        "LINK_LIMIT_WINDOW_SECONDS",
+        "SIGNUP_LIMIT_WINDOW_SECONDS",
+        "WEBHOOK_LIMIT_WINDOW_SECONDS",
+      ]);
+    }
+    expect(readConfig({ ...testEnv, LINK_LIMIT_WINDOW_SECONDS: "86400" }).limits).toMatchObject({
+      linkWindowSeconds: 86_400,
+    });
   });
 
   it("needs both Umami values to enable analytics", () => {

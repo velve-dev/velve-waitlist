@@ -20,15 +20,15 @@ Every key is listed in `.env.example` without a value. Secrets have no default a
 | `RATE_LIMIT_SALT_SECRET`         | yes    | none, required, 32+ chars  | Derives the daily salt for network keys and the mailbox keys.                                                         |
 | `DAILY_SEND_CAP`                 | no     | 150                        | Mails per UTC day across confirmation and welcome mails.                                                              |
 | `SIGNUP_LIMIT_PER_IP`            | no     | 5                          | Sign-ups per network per window.                                                                                      |
-| `SIGNUP_LIMIT_WINDOW_SECONDS`    | no     | 600                        | Window for the sign-up limit.                                                                                         |
+| `SIGNUP_LIMIT_WINDOW_SECONDS`    | no     | 600                        | Window for the sign-up limit, at most 86400.                                                                          |
 | `CONFIRM_MAIL_INTERVAL_SECONDS`  | no     | 86400                      | Minimum time between two confirmation mails to one mailbox. Keep it at 86400: the page tells people "one link a day". |
 | `MIN_FORM_SECONDS`               | no     | 1.5                        | Minimum time between rendering the form and submitting it.                                                            |
 | `LINK_LIMIT_PER_IP`              | no     | 30                         | Requests to confirm and unsubscribe pages and endpoints per network per window.                                       |
-| `LINK_LIMIT_WINDOW_SECONDS`      | no     | 600                        | Window for the link limit.                                                                                            |
+| `LINK_LIMIT_WINDOW_SECONDS`      | no     | 600                        | Window for the link limit, at most 86400.                                                                             |
 | `WEBHOOK_LIMIT_PER_IP`           | no     | 300                        | Webhook calls per network per window.                                                                                 |
-| `WEBHOOK_LIMIT_WINDOW_SECONDS`   | no     | 60                         | Window for the webhook limit.                                                                                         |
+| `WEBHOOK_LIMIT_WINDOW_SECONDS`   | no     | 60                         | Window for the webhook limit, at most 86400.                                                                          |
 | `ANALYTICS_LIMIT_PER_IP`         | no     | 60                         | Events relayed to Umami per network per window. A visitor sends one page view per page and at most two events.        |
-| `ANALYTICS_LIMIT_WINDOW_SECONDS` | no     | 60                         | Window for the analytics limit.                                                                                       |
+| `ANALYTICS_LIMIT_WINDOW_SECONDS` | no     | 60                         | Window for the analytics limit, at most 86400.                                                                        |
 | `CONFIRM_TOKEN_TTL_SECONDS`      | no     | 604800                     | How long a confirmation link stays valid.                                                                             |
 | `CONSENT_VERSION`                | no     | none, required             | Version of the consent text, stored with each contact.                                                                |
 | `HEALTH_TOKEN`                   | yes    | none, required, 32+ chars  | Bearer token for the detailed health route.                                                                           |
