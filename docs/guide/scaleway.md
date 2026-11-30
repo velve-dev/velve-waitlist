@@ -23,7 +23,7 @@ The waitlist runs as one Scaleway Serverless Container in the Amsterdam region (
 
 Scaleway sets `X-Real-IP` to the address that connected and overwrites any value the client sends, so the limiters key on it first and only fall back to the last `X-Forwarded-For` entry when it is missing. Behind Scaleway, `X-Forwarded-For` can end with an internal proxy hop.
 
-Scaleway has no per-address rate limit in front of the container, so the Traefik limit on `/api/*` is gone. The app's own limits stay: per network for sign-ups, per mailbox for confirmation mails, per day for all mails, and per network for link and webhook routes.
+Scaleway has no per-address rate limit in front of the container, so the app's own limits do the work: per network for sign-ups, per mailbox for confirmation mails, per day for all mails, and per network for link, webhook and analytics routes.
 
 ## Domains
 
@@ -40,7 +40,7 @@ openssl rand -base64 32
 openssl rand -hex 32
 ```
 
-The first gives `TOKEN_KEY`. The second, run once per key, gives `RATE_LIMIT_SALT_SECRET`, `BREVO_WEBHOOK_SECRET` and `HEALTH_TOKEN`. Moving from Dokploy, copy the existing values instead of generating new ones. Keep `TOKEN_KEY` in a password manager as well. Losing or changing it breaks every confirmation and unsubscribe link ever sent.
+The first gives `TOKEN_KEY`. The second, run once per key, gives `RATE_LIMIT_SALT_SECRET`, `BREVO_WEBHOOK_SECRET` and `HEALTH_TOKEN`. Keep `TOKEN_KEY` in a password manager as well. Losing or changing it breaks every confirmation and unsubscribe link ever sent.
 
 ## GitHub
 
