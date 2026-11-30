@@ -161,7 +161,7 @@ Actions, npm packages and the Node base image in `Dockerfile.dokploy` are pinned
 
 Commits and pull request titles start with `build(deps):` for npm and Docker and `ci(deps):` for actions, because the repository allows only the Conventional Commit types listed in `CONTRIBUTING.md`. An npm update that touches only development dependencies reads `build(deps-dev):`, since Dependabot sets the scope itself. A new Node base image also needs `.nvmrc` and `engines.node` moved in the same pull request. Dependabot changes only `Dockerfile.dokploy`, and pnpm 12 no longer reads `engine-strict` from `.npmrc`, so the image would build on the new version anyway. `tests/unit/node-version.test.ts` compares the three, and the verify job in CI shows the mismatch.
 
-Dependabot's commits are authored by the Dependabot bot, not by the owner's identity, and their body carries Dependabot's metadata, with lines like `updated-dependencies:` and a sign-off line. The owner accepts this when merging such pull requests through GitHub. The identity and trailer rules govern commits made by people and tools in this repository, and Dependabot's commits pass the same CI before they are merged.
+Dependabot's commits are authored by the Dependabot bot, not by the owner's identity, and their body carries Dependabot's metadata, with lines like `updated-dependencies:` and a sign-off line. The owner accepts this when merging such pull requests through GitHub. The identity and trailer rules govern commits made by people and agents in this repository, and Dependabot's commits pass the same CI before they are merged.
 
 ## ADR 23: Close the open relay, the unanchored matcher and cross-site sign-ups
 

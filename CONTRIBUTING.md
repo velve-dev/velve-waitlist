@@ -29,7 +29,7 @@ The look of the site follows a design canvas and the Velve Design System, which 
 - Commits contain only the change: no tool trailers or footers (`Co-Authored-By`, `Signed-off-by`, session links, "Generated with" lines), no tool attribution, no emoji and no git notes.
 - Every commit builds on its own and keeps every gate green. No work-in-progress commits.
 - History is never rewritten: no rebase of pushed branches, no amend, no force push. Fix mistakes with a new commit.
-- Author and committer of every commit are the identity you set in `velve.identity`. Before pushing, check them:
+- Author and committer of every commit, merges included, are the identity you set in `velve.identity`. Commits are not signed. Before pushing, check them:
 
   ```
   git log origin/main..HEAD --format='%an <%ae> | %cn <%ce>' | sort | uniq -c
@@ -42,6 +42,7 @@ The repository ships a pre-push hook that checks commit identities, refuses trai
 ```
 git config core.hooksPath .githooks
 git config velve.identity 'Your Name <you@example.com>'
+git config commit.gpgsign false
 ```
 
 The identity you set there must match the author and committer of every commit you push.
@@ -52,7 +53,7 @@ Git hands a hook `GIT_DIR` and other `GIT_*` variables that point at the real re
 
 - Never work directly on `main`. It changes only through a merged pull request.
 - Branch prefixes: `feat/` `fix/` `refactor/` `chore/` `docs/` `test/` `ci/` `perf/` `security/` `deps/` `migration/`, followed by a concrete kebab-case name (`fix/confirm-link-expiry`, not `fix/link`).
-- Larger work uses a collecting branch: sub-branches merge into it, and it goes to `main` as one pull request. Parallel branches each get their own worktree.
+- Larger work uses a collecting branch: sub-branches merge into it, and it goes to `main` as one pull request. Parallel branches each get their own worktree, removed together with the local branch after the merge.
 - A pull request body covers what changed, why, how to test it, and a "Commit identity" section with the output of the identity check. It carries no attribution footer.
 - Pull requests are merged through GitHub only, by the maintainer.
 
@@ -69,11 +70,11 @@ Every building block is reviewed by someone who did not write it, working from t
 7. Secrets and tunables come from the environment, and nothing secret is committed.
 8. Docs are updated.
 
-For every deviation, first write a test that fails, then the fix. Every new check must fail on a planted defect before its green counts.
+For every deviation, first write a test that fails, then the fix, then run `pnpm verify`. A larger fix gets another fresh review. Every new check must fail on a planted defect before its green counts.
 
 ## Gates
 
-`pnpm verify` runs every gate except the container image. The pre-push hook runs it before every push.
+`pnpm verify` runs every gate except the container image. The pre-push hook runs it before every push, and a branch is pushed or merged only when every gate is green.
 
 | Gate                                        | Command              |
 | ------------------------------------------- | -------------------- |
@@ -91,23 +92,23 @@ For every deviation, first write a test that fails, then the fix. Every new chec
 
 `pnpm docker:check` needs a Docker daemon. CI runs it as its own job, so run it locally whenever you change `Dockerfile.dokploy`, `.dockerignore` or the build output. Locally, Playwright can use a preinstalled Chromium through `PLAYWRIGHT_CHROMIUM_PATH`.
 
-CI runs on every pull request and every push to `main`. Its job `ci-passed` succeeds only when every other CI job succeeded, and it is the status check required for `main`. A red gate is never skipped or weakened.
+CI runs on every pull request and every push to `main`. Its job `ci-passed` succeeds only when every other CI job succeeded, and it is the status check to require for `main` (ADR 25). A red gate is never skipped or weakened.
 
 ## Docs
 
-- `README.md` stays about one screen long: the logo, the name, the slogan, badges, a link to velve.dev, then what the project is, what works and what is not built, the keys to back up, operating conditions, further reading and the licence. Setup and run instructions are not part of it.
+- `README.md` stays about one screen long: the centred 96 × 96 PNG logo (no SVG, no `<picture>`), the name as a centred heading, the bold slogan, centred shields.io badges in the default style (no angle brackets in alt texts, no CI badge until CI is reliably green), a single centred link to velve.dev instead of a link bar, a `---` rule, then what the project is, what works and what is not built, the keys to back up, operating conditions, further reading and the licence. Setup and run instructions are not part of it.
 - `docs/guide/` explains in full sentences, `docs/architecture/` holds the diagrams, `docs/details/` holds reference tables, and `docs/decisions.md` holds decision records. Records are only appended: a new record supersedes an old one by saying so.
 
 ## Operating rules
 
 The app runs as one Scaleway Serverless Container in `nl-ams`, operated by Levo Studio, as described in [`docs/guide/scaleway.md`](docs/guide/scaleway.md).
 
-- Port 8674 everywhere: locally, in the build, the Dockerfile and the container settings.
+- Port 8674 everywhere: locally, in the build, the Dockerfile and the container settings. Never 3000.
 - `GET /api/health` touches no dependency and always answers 200. The container health check uses it. `GET /api/health/detailed` checks Brevo behind a bearer token and reveals no hosts, credentials or stack traces.
-- The image is built from `Dockerfile.dokploy`: three stages, base images pinned by digest, a non-root user, no secrets or credential build arguments.
+- The image is built from `Dockerfile.dokploy`: three stages, base images pinned by digest, a non-root user, no secrets or credential build arguments, no proxy labels or networks. `.dockerignore` keeps out `.env*`, `.git`, `node_modules`, `.next`, test reports and build artefacts.
 - The client address comes from `X-Real-IP`, set by Scaleway. The last `X-Forwarded-For` entry is only a fallback.
 - The rate limiters live in memory, so the container runs with exactly one instance.
-- Hosting stays in the EU. Brevo is the one deliberate exception, as the EU mail and list provider.
+- Hosting stays in the EU: no AWS, GCP, Azure, Vercel or Supabase. Brevo is the one deliberate exception, as the EU mail and list provider.
 
 ## Ask the maintainer first
 
