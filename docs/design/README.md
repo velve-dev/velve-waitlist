@@ -4,16 +4,9 @@ This is the visual specification for the Velve waitlist, derived from the design
 
 ## Where the source lives
 
-The design source is not part of this repository. It sits in two claude.ai artifacts behind the owner's login:
+The design source is not part of this repository. Levo Studio keeps it privately: the design canvas "Velve waitlist" (the main page, footer, legal pages and emails) and the Velve Design System (tokens, logo mark and notes). Maintainers with access may save it under `docs/design/source/`, which git ignores. Nothing from that folder is committed: the source carries unreleased product detail and internal notes. Only [`tokens.json`](tokens.json) and [`logo-mark.svg`](logo-mark.svg) are committed copies.
 
-| Artifact                                                                            | Files                                                                                                                     |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Design canvas "Velve waitlist", `https://claude.ai/artifact/RiCajpGtPrQFoJWzxT2yjJ` | `project/Main.dc.html`, `project/Footer.dc.html`, `project/Legal.dc.html`, `project/Email.dc.html`, `project/canvas.json` |
-| Velve Design System, `https://claude.ai/artifact/K56a2VENtSLKy3Tf3ghZ67`            | `project/tokens.json`, `project/assets/logo-mark.svg`, `project/README.md`                                                |
-
-An agent with the Artifact tool reads them with `action: "read"`, the `url` above and the paths as `paths`, and saves them under `docs/design/source/`, which git ignores. Nothing from that folder is committed: the source carries unreleased product detail and internal notes. Only [`tokens.json`](tokens.json) and [`logo-mark.svg`](logo-mark.svg) are committed copies.
-
-A `.dc.html` file is a design template, not production code to copy. It is plain HTML with inline styles, `{{placeholders}}`, `<sc-if>` conditions and a `Component` class whose `renderVals()` returns the values. Read a state by setting `state` and `mobile`, working out `renderVals()` and substituting the placeholders.
+A `.dc.html` file in the source is a design template, not production code to copy. It is plain HTML with inline styles, `{{placeholders}}`, `<sc-if>` conditions and a `Component` class whose `renderVals()` returns the values. Read a state by setting `state` and `mobile`, working out `renderVals()` and substituting the placeholders.
 
 PNG exports of the artboards may be placed in `docs/design/reference/` for visual comparison. That folder is ignored as well.
 

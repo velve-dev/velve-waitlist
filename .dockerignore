@@ -3,7 +3,6 @@
 .git
 .github
 .githooks
-.claude
 .next
 node_modules
 coverage

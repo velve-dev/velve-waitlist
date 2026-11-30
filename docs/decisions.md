@@ -6,7 +6,7 @@ Architecture decision records for the waitlist. Records are only appended. A lat
 
 **Status:** accepted, 2026-10-18
 
-The brief asked for the design canvas files to be committed unchanged under `docs/design/source/`. The owner decided against it before the first push: the canvas notes and the design system README describe unreleased product details, and history is never rewritten, so anything pushed would stay public once the repository opens. The repository holds a derived specification (`docs/design/README.md`), the tokens and the logo mark. `CLAUDE.md` explains how agents fetch the source from the artifacts into the ignored `docs/design/source/` folder.
+The brief asked for the design canvas files to be committed unchanged under `docs/design/source/`. The owner decided against it before the first push: the canvas notes and the design system README describe unreleased product details, and history is never rewritten, so anything pushed would stay public once the repository opens. The repository holds a derived specification (`docs/design/README.md`), the tokens and the logo mark. `CONTRIBUTING.md` explains that maintainers with access keep the source in the ignored `docs/design/source/` folder.
 
 ## ADR 2: License the code under MIT
 
@@ -159,9 +159,9 @@ The waitlist and Umami now run on Scaleway (ADR 20), so the privacy policy no lo
 
 Actions, npm packages and the Node base image in `Dockerfile.dokploy` are pinned to exact versions and digests, so they only move when someone bumps them. `.github/dependabot.yml` lets Dependabot check all three once a week from the repository root. Minor and patch updates of each ecosystem arrive together in one pull request, and every major update arrives in its own, so a breaking change can be read and tested on its own. Dependabot finds `Dockerfile.dokploy` by itself, because it reads every file in the directory whose name contains `Dockerfile`.
 
-Commits and pull request titles start with `build(deps):` for npm and Docker and `ci(deps):` for actions, because the repository allows only the Conventional Commit types listed in `CLAUDE.md`. An npm update that touches only development dependencies reads `build(deps-dev):`, since Dependabot sets the scope itself. A new Node base image also needs `.nvmrc` and `engines.node` moved in the same pull request. Dependabot changes only `Dockerfile.dokploy`, and pnpm 12 no longer reads `engine-strict` from `.npmrc`, so the image would build on the new version anyway. `tests/unit/node-version.test.ts` compares the three, and the verify job in CI shows the mismatch.
+Commits and pull request titles start with `build(deps):` for npm and Docker and `ci(deps):` for actions, because the repository allows only the Conventional Commit types listed in `CONTRIBUTING.md`. An npm update that touches only development dependencies reads `build(deps-dev):`, since Dependabot sets the scope itself. A new Node base image also needs `.nvmrc` and `engines.node` moved in the same pull request. Dependabot changes only `Dockerfile.dokploy`, and pnpm 12 no longer reads `engine-strict` from `.npmrc`, so the image would build on the new version anyway. `tests/unit/node-version.test.ts` compares the three, and the verify job in CI shows the mismatch.
 
-Dependabot's commits are authored by the Dependabot bot, not by the owner's identity, and their body carries Dependabot's metadata, with lines like `updated-dependencies:` and a sign-off line. The owner accepts this when merging such pull requests through GitHub. The identity and trailer rules govern commits made by people and agents in this repository, and Dependabot's commits pass the same CI before they are merged.
+Dependabot's commits are authored by the Dependabot bot, not by the owner's identity, and their body carries Dependabot's metadata, with lines like `updated-dependencies:` and a sign-off line. The owner accepts this when merging such pull requests through GitHub. The identity and trailer rules govern commits made by people and tools in this repository, and Dependabot's commits pass the same CI before they are merged.
 
 ## ADR 23: Close the open relay, the unanchored matcher and cross-site sign-ups
 
@@ -222,3 +222,10 @@ The owner approved three changes to the privacy policy, and the date line moves 
 - **Abuse hashes:** the limiters key on an HMAC of the network address with a daily salt and on an HMAC of the mailbox (ADR 12, ADR 20). The policy now says that a salted, non-reversible hash of the network address and of the email address is processed briefly in memory, at most one day, and never stored or logged, under Art. 6(1)(f) GDPR. To keep "at most one day" true, the limiter drops expired windows instead of keeping them until the key returns. The sentence holds while every limit window, including `CONFIRM_MAIL_INTERVAL_SECONDS`, stays at or below 86400 seconds.
 - **Proof of consent:** `SIGNUP_AT`, `CONFIRMED_AT` and `CONSENT_VERSION` are attributes of the Brevo contact, and every way of leaving the list deletes the contact (ADR 8). The policy now says that this proof is kept for as long as the address is on the list and is deleted together with it, and that it records the version of the consent text, not the text. "If you never click the confirmation link" becomes "If you never confirm", because opening the link alone no longer lists anyone (ADR 27).
 - **Logs:** "Our server logs contain no IP addresses" was wider than what the app controls. The policy now says that the application's logs contain no email addresses, names or IP addresses, and the hosting section says that Scaleway processes the IP address to deliver each page and may keep it in its own platform logs, under Art. 6(1)(f) GDPR.
+
+## ADR 29: Contributor rules live in CONTRIBUTING.md
+
+**Status:** accepted, 2026-11-30, extends ADR 1 and ADR 22
+
+The repository carried a rules file and a reviewer brief written for coding assistants, next to a short `CONTRIBUTING.md`. Two sets of rules drift apart, and the assistant files named private links to the design source. They are removed. Every rule a contributor needs, from commit format and gates to branches, review points, code style and the design-source note, now lives in `CONTRIBUTING.md` in neutral wording and without the private links. Earlier records that pointed to the old file now point to `CONTRIBUTING.md`.
+

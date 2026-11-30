@@ -1,6 +1,6 @@
 # Scaleway
 
-The waitlist runs as one Scaleway Serverless Container in the Amsterdam region (`nl-ams`), in the Levo Studio Production project. Everything in this page is set by the owner in Scaleway, DNScale and GitHub. Agents never change the container, its secrets or the DNS records without the owner's confirmation.
+The waitlist runs as one Scaleway Serverless Container in the Amsterdam region (`nl-ams`), in the Levo Studio Production project. Everything in this page is set by the owner in Scaleway, DNScale and GitHub. Nobody changes the container, its secrets or the DNS records without the owner's confirmation.
 
 ## Flow
 

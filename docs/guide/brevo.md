@@ -1,6 +1,6 @@
 # Brevo
 
-Brevo holds the list and sends every mail. This page records how the account looked when the waitlist was built, what has to be set up before launch, how to run the mail test and how to send an update. Changes in the Brevo account are made by the owner, never by code or agents.
+Brevo holds the list and sends every mail. This page records how the account looked when the waitlist was built, what has to be set up before launch, how to run the mail test and how to send an update. Changes in the Brevo account are made by the owner, never by code or automation.
 
 ## State of the account on 18 October 2026
 
@@ -28,7 +28,7 @@ Brevo holds the list and sends every mail. This page records how the account loo
    - a **transactional** webhook for the `unsubscribed` event, which covers Brevo's own `List-Unsubscribe` header in transactional mails.
 9. **Account security:** check that two-factor sign-in is on.
 
-Brevo also offers an MCP endpoint under **SMTP & API › API keys & MCP**. The waitlist does not use it, and it should stay off unless there is a reason to let an assistant act in the account.
+Brevo also offers an MCP endpoint under **SMTP & API › API keys & MCP**. The waitlist does not use it, and it should stay off.
 
 ## What tracking means at Brevo
 
