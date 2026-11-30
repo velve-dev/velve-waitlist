@@ -228,4 +228,3 @@ The owner approved three changes to the privacy policy, and the date line moves 
 **Status:** accepted, 2026-11-30, extends ADR 1 and ADR 22
 
 The repository carried a rules file and a reviewer brief written for coding assistants, next to a short `CONTRIBUTING.md`. Two sets of rules drift apart, and the assistant files named private links to the design source. They are removed. Every rule a contributor needs, from commit format and gates to branches, review points, code style and the design-source note, now lives in `CONTRIBUTING.md` in neutral wording and without the private links. Earlier records that pointed to the old file now point to `CONTRIBUTING.md`.
-
