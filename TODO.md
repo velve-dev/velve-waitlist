@@ -2,7 +2,7 @@
 
 ## Before launch
 
-- [ ] Brevo set up as in [`docs/guide/brevo.md`](docs/guide/brevo.md): per-contact tracking consent, transactional retention, the list and its attributes, a scoped API key, both unsubscribe webhooks and the custom unsubscribe page.
+- [ ] Brevo set up as in [`docs/guide/brevo.md`](docs/guide/brevo.md): per-contact tracking consent (the privacy policy says opens and clicks are only counted anonymously), transactional retention, the list and its attributes, a scoped API key, both unsubscribe webhooks and the custom unsubscribe page.
 - [ ] Mail test done and recorded in [`docs/guide/brevo.md`](docs/guide/brevo.md), including Apple Mail, Gmail and Outlook.
 - [ ] Set `SITE_INDEXABLE=true` on the Scaleway container. The legal review list in the code is empty.
 - [ ] Decide ADR 3: the two colours raised for contrast.
