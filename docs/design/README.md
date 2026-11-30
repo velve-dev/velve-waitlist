@@ -88,17 +88,18 @@ All transitions use `cubic-bezier(.2,.6,.25,1)`: 120 ms for hover and focus, 180
 
 ## Centred message pages
 
-Unsubscribe confirm, unsubscribed, invalid link, broken confirmation link, 404 and 500.
+Confirm email, unsubscribe confirm, unsubscribed, invalid link, broken confirmation link, 404 and 500.
 
 - Main padding `48px 16px 88px` mobile, `96px 24px 144px` desktop.
 - Column max 460 px, min height 440 px mobile / 520 px desktop, content vertically centred, gap 8.
 - Tile as above with 24 px below it. Icon colour: primary for confirm and 404, live green for done, muted for broken links.
 - Title 28 px weight 600 line height 1.2 tracking -0.02em. Text 16 px weight 400 line height 1.55 muted. Links in `#B8A6FF`.
-- Buttons 48 px mobile / 40 px desktop. The unsubscribe pair sits in a row with gap 8 and padding-top 24, stacked in a column on mobile. Single buttons get margin-top 24.
+- Buttons 48 px mobile / 40 px desktop. The Confirm button on the confirm email page is a single primary button, full width on mobile. The unsubscribe pair sits in a row with gap 8 and padding-top 24, stacked in a column on mobile. Single buttons get margin-top 24.
 - 404 shows the Geist Mono 12 px faint line `404 · not found` above the title. The 500 page uses the same layout.
 
 | Page                | Icon                |
 | ------------------- | ------------------- |
+| Confirm email       | Lucide `mail-check` |
 | Unsubscribe confirm | Lucide `mail-minus` |
 | Unsubscribed        | Lucide `check`      |
 | Invalid link        | Lucide `link-2-off` |

@@ -4,7 +4,7 @@ This guide explains how the waitlist works for someone who is new to the code. R
 
 ## The idea in one paragraph
 
-A visitor leaves an email address and, if they like, a first name. Nothing is stored at that moment. The server seals the address, the name, the time and the consent version into an encrypted link and sends it in a confirmation mail through Brevo. Only when the link is opened does the address become a contact on the Brevo list, and from then on Brevo is the only place it lives. Leaving the list, whichever way it happens, deletes the contact.
+A visitor leaves an email address and, if they like, a first name. Nothing is stored at that moment. The server seals the address, the name, the time and the consent version into an encrypted link and sends it in a confirmation mail through Brevo. Only when the person opens the link and presses Confirm does the address become a contact on the Brevo list, and from then on Brevo is the only place it lives. Leaving the list, whichever way it happens, deletes the contact.
 
 ## Where things are
 
@@ -26,7 +26,7 @@ The page is rendered per request because it embeds two things: a fresh CSP nonce
 
 ## Confirming
 
-`/confirm/<token>` opens the sealed link. A broken or expired link shows its own page. Otherwise the server asks Brevo whether the address is already on the list. If it is, the page says "You're already in". If not, the contact is created with `GREETING`, `SIGNUP_AT`, `CONFIRMED_AT`, `CONSENT_VERSION` and the first name if one was given, the welcome mail is sent, and the page says "You're in". Two clicks at the same moment are handled as one.
+`/confirm/<token>` opens the sealed link. Opening it changes nothing: the server only checks the token, without asking Brevo anything. A broken or expired link shows its own page. A valid one shows "Confirm your email" with a Confirm button, so a mail scanner that fetches the link cannot confirm on the person's behalf. The button posts the token in the body to `POST /api/confirm` on the same origin. Requests that another site starts, recognised by a `Sec-Fetch-Site` header other than `same-origin`, get 403. The endpoint checks the token again and asks Brevo whether the address is already on the list. If it is, the page says "You're already in". If not, the contact is created with `GREETING`, `SIGNUP_AT`, `CONFIRMED_AT`, `CONSENT_VERSION` and the first name if one was given, the welcome mail is sent, and the page says "You're in". A repeated or simultaneous POST with the same token is answered with "You're already in" and writes nothing again. Both the page and the endpoint count against the per-network link limit.
 
 ## Leaving
 

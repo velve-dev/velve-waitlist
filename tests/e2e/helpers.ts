@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
+import { confirmPrompt } from "../../src/content/copy";
 import { brevoMockUrl } from "../support/e2e-env";
 import type { MockMail } from "../support/brevo-mock";
 
@@ -55,6 +56,17 @@ export async function waitForMail(email: string, subject: string): Promise<MockM
     })
     .toBe(true);
   return found!;
+}
+
+export async function brevoRequestsAbout(email: string): Promise<number> {
+  const response = await fetch(`${brevoMockUrl}/__mock/state`);
+  const state = (await response.json()) as { requestTexts: string[] };
+  return state.requestTexts.filter((text) => text.includes(email)).length;
+}
+
+export async function confirmFrom(page: Page, link: string) {
+  await page.goto(link);
+  await page.getByRole("button", { name: confirmPrompt.confirm, exact: true }).click();
 }
 
 export function linkFrom(mail: MockMail, path: string): string {

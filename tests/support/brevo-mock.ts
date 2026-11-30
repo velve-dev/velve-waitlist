@@ -16,6 +16,7 @@ export type MockState = {
   umamiEvents: unknown[];
   failures: { matching: string | null; remaining: number }[];
   requests: { method: string; path: string }[];
+  requestTexts: string[];
 };
 
 export const mockApiKey = "test-brevo-api-key-0123456789";
@@ -80,6 +81,7 @@ async function route(state: MockState, request: IncomingMessage, response: Serve
       mails: state.mails,
       contacts: Object.fromEntries(state.contacts),
       umamiEvents: state.umamiEvents,
+      requestTexts: state.requestTexts,
     });
     return;
   }
@@ -93,6 +95,7 @@ async function route(state: MockState, request: IncomingMessage, response: Serve
   }
 
   state.requests.push({ method, path: url.pathname });
+  state.requestTexts.push(`${method} ${decodeURIComponent(url.pathname)} ${raw}`);
   if (request.headers["api-key"] !== mockApiKey)
     return send(response, 401, { code: "unauthorized" });
   const failure = state.failures.find(
@@ -165,6 +168,7 @@ export function startBrevoMock(port: number): Promise<{ server: Server; state: M
     umamiEvents: [],
     failures: [],
     requests: [],
+    requestTexts: [],
   };
   const server = createServer((request, response) => {
     route(state, request, response).catch(() => send(response, 500, { code: "mock_error" }));

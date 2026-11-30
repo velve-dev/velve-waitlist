@@ -11,6 +11,7 @@ export type LogEvent =
   | "contact_confirmed"
   | "contact_already_listed"
   | "confirm_link_invalid"
+  | "confirm_rejected"
   | "welcome_mail_sent"
   | "welcome_mail_failed"
   | "contact_deleted"

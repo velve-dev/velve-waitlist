@@ -3,8 +3,10 @@ import "server-only";
 import { buildWelcomeMail, siteLinks } from "../../emails/mails.ts";
 import { greetingFor } from "@/lib/name";
 import { BrevoError } from "./brevo";
+import { isCrossSite } from "./fetch-site";
 import { createUnsubscribeToken, readConfirmToken, type SignupClaim } from "./link-tokens";
 import { logEvent } from "./log";
+import { jsonResponse, readJsonBody } from "./responses";
 import type { Services } from "./services";
 
 export type ConfirmOutcome =
@@ -14,16 +16,47 @@ function brevoDate(time: number): string {
   return new Date(time).toISOString().slice(0, 10);
 }
 
+const maxConfirmBodyBytes = 4 * 1024;
 const confirmationsInFlight = new Map<string, Promise<ConfirmOutcome>>();
 
-export async function confirmSignup(token: string, services: Services): Promise<ConfirmOutcome> {
+function readClaim(token: string, services: Services, now: number): SignupClaim | null {
   const { config } = services;
-  const now = services.now();
   const claim = readConfirmToken(token, config.tokenKey, now, config.limits.confirmTokenTtlSeconds);
-  if (claim === null) {
-    logEvent("confirm_link_invalid");
-    return { kind: "invalidLink" };
+  if (claim === null) logEvent("confirm_link_invalid");
+  return claim;
+}
+
+export function isValidConfirmToken(token: string, services: Services): boolean {
+  return readClaim(token, services, services.now()) !== null;
+}
+
+function tokenFrom(body: unknown): string {
+  if (typeof body !== "object" || body === null) return "";
+  const { token } = body as Record<string, unknown>;
+  return typeof token === "string" ? token : "";
+}
+
+export async function handleConfirm(request: Request, services: Services): Promise<Response> {
+  if (isCrossSite(request.headers)) {
+    logEvent("confirm_rejected", "cross_site");
+    return jsonResponse(403, { error: "cross_site" });
   }
+  const token = tokenFrom(await readJsonBody(request, maxConfirmBodyBytes));
+  const outcome = await confirmSignup(token, services);
+  switch (outcome.kind) {
+    case "invalidLink":
+      return jsonResponse(400, { error: "invalid_link" });
+    case "confirmed":
+      return jsonResponse(200, { status: "confirmed", firstName: outcome.firstName });
+    case "alreadyListed":
+      return jsonResponse(200, { status: "alreadyListed" });
+  }
+}
+
+export async function confirmSignup(token: string, services: Services): Promise<ConfirmOutcome> {
+  const now = services.now();
+  const claim = readClaim(token, services, now);
+  if (claim === null) return { kind: "invalidLink" };
 
   const running = confirmationsInFlight.get(claim.email);
   if (running !== undefined) {

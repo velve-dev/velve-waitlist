@@ -1,10 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { confirmed, confirmPrompt } from "../../src/content/copy";
 import { imprint, privacy } from "../../src/content/legal";
 import { mockApiKey } from "../support/brevo-mock";
 import { brevoMockUrl, e2eHealthToken, e2eWebhookSecret } from "../support/e2e-env";
 import {
+  confirmFrom,
   expectNoSeriousA11yViolations,
   linkFrom,
   saveScreen,
@@ -66,7 +68,15 @@ test("pages make no foreign requests, set no cookies and store nothing", async (
     await page.goto(path);
     await page.waitForLoadState("networkidle");
   }
-  await signUp(page, uniqueEmail("privacy"));
+  const email = uniqueEmail("privacy");
+  await signUp(page, email);
+  await page.goto(
+    linkFrom(await waitForMail(email, "Confirm your spot on the Velve waitlist"), "/confirm"),
+  );
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: confirmPrompt.confirm }).click();
+  await expect(page.getByRole("heading", { name: confirmed.title, exact: true })).toBeVisible();
+  await page.waitForLoadState("networkidle");
   expect(watched.foreignRequests).toEqual([]);
   expect(watched.cookieHeaders).toEqual([]);
   expect(watched.policyViolations).toEqual([]);
@@ -231,7 +241,7 @@ test("analytics runs through our origin and never sees link tokens", async ({ pa
     await waitForMail(email, "Confirm your spot on the Velve waitlist"),
     "/confirm",
   );
-  await page.goto(link);
+  await confirmFrom(page, link);
   await expect(page.getByRole("heading", { name: "You're in" })).toBeVisible();
   const token = link.split("/").at(-1)!;
   await expect

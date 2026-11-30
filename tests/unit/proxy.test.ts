@@ -59,6 +59,22 @@ describe("analytics relay limit", () => {
   });
 });
 
+describe("link limit", () => {
+  it("counts confirmation POSTs together with the confirmation pages", async () => {
+    const proxy = await loadProxy({ LINK_LIMIT_PER_IP: "2" });
+    const write = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    try {
+      expect(proxy(requestFrom("198.51.100.80", "/confirm/abc", "GET")).status).toBe(200);
+      expect(proxy(requestFrom("198.51.100.80", "/api/confirm")).status).toBe(200);
+      const limited = proxy(requestFrom("198.51.100.80", "/api/confirm"));
+      expect(limited.status).toBe(429);
+      expect(limited.headers.get("retry-after")).toBe("600");
+    } finally {
+      write.mockRestore();
+    }
+  });
+});
+
 describe("server action probes", () => {
   const probePaths = ["/", "/privacy", "/api/subscribe", "/confirm/broken", "/stats/api/send"];
 

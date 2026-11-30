@@ -38,6 +38,8 @@ sequenceDiagram
   App->>Brevo: send confirmation mail with /confirm/<sealed token>
   Note over App,Brevo: no contact exists yet
   Person->>App: GET /confirm/<token>
+  App-->>Person: Confirm button, token checked, Brevo not asked
+  Person->>App: POST /api/confirm with the token in the body
   App->>Brevo: is the address on the list?
   alt not listed
     App->>Brevo: create contact with attributes

@@ -13,4 +13,3 @@
 - [ ] ALTCHA, self-hosted proof of work, if bots get through the honeypot and fill-time check.
 - [ ] A shared store in the EU before running more than one instance.
 - [ ] A rate limit on the analytics relay if it ever gets abused.
-- [ ] A confirmation button instead of confirming on GET if mail scanners start confirming addresses (ADR 7).

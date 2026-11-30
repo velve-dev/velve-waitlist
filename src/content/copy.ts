@@ -67,6 +67,12 @@ export const submitted = {
   hint: "Nothing there? Check your spam folder. Each address gets one link a day.",
 } as const;
 
+export const confirmPrompt = {
+  title: "Confirm your email",
+  body: "One click and you are on the list.",
+  confirm: "Confirm",
+} as const;
+
 export const confirmed = {
   titleWithName: "You're in, {name}",
   title: "You're in",
