@@ -45,7 +45,7 @@ export const privacy = {
   title: "Privacy",
   subline:
     "Short version: we store your email and, if you give it, your first name. We use them to send you updates. That's it.",
-  updated: "last updated 24 oct 2026",
+  updated: "last updated 30 nov 2026",
   sections: [
     {
       heading: "Who is responsible",
@@ -53,15 +53,15 @@ export const privacy = {
     },
     {
       heading: "What we store and why",
-      text: "Your email address, and your first name if you enter it, so we can confirm your sign-up, greet you properly and send you updates. Legal basis is your consent, Art. 6(1)(a) GDPR. We also keep when you signed up and confirmed, together with the consent text you agreed to, so we can prove you asked for the emails. Legal basis is our legitimate interest, Art. 6(1)(f) GDPR.",
+      text: "Your email address, and your first name if you enter it, so we can confirm your sign-up, greet you properly and send you updates. Legal basis is your consent, Art. 6(1)(a) GDPR. We also keep when you signed up and confirmed, together with the version of the consent text you agreed to, so we can prove you asked for the emails. Legal basis is our legitimate interest, Art. 6(1)(f) GDPR. To prevent abuse, the server also processes a salted, non-reversible hash of your network address and of your email address. The hashes live only briefly in the server's memory, at most one day, and are never stored or logged. Legal basis is our legitimate interest in protecting the waitlist from abuse, Art. 6(1)(f) GDPR.",
     },
     {
       heading: "Where it lives and who helps",
-      text: "Levo Studio runs this website on Scaleway Serverless Containers in Amsterdam. Scaleway SAS, 8 rue de la Ville-l'Évêque, 75008 Paris, France, provides the infrastructure under a data processing agreement. The list itself is kept at Brevo, operated by Sendinblue SAS, 17 rue Salneuve, 75017 Paris, France, which stores your address in the EU and sends our emails on our behalf under a data processing agreement. Brevo counts email opens and clicks only anonymously, as totals that are never linked to you. Page views are counted with Umami, which Levo Studio runs on the same Scaleway infrastructure, without cookies, IP addresses or profiles.",
+      text: "Levo Studio runs this website on Scaleway Serverless Containers in Amsterdam. Scaleway SAS, 8 rue de la Ville-l'Évêque, 75008 Paris, France, provides the infrastructure under a data processing agreement. To deliver each page, Scaleway processes your IP address and may keep it in its own platform logs. Legal basis is our legitimate interest in running the site, Art. 6(1)(f) GDPR. The list itself is kept at Brevo, operated by Sendinblue SAS, 17 rue Salneuve, 75017 Paris, France, which stores your address in the EU and sends our emails on our behalf under a data processing agreement. Brevo counts email opens and clicks only anonymously, as totals that are never linked to you. Page views are counted with Umami, which Levo Studio runs on the same Scaleway infrastructure, without cookies, IP addresses or profiles.",
     },
     {
       heading: "How long we keep it",
-      text: "Until you unsubscribe or ask us to delete it, then it is deleted, not just hidden. If you never click the confirmation link, your address never makes it onto the list. Our server logs contain no email addresses, names or IP addresses, stay with our hosting provider in the EU and are not used for analytics. This site sets no cookies and loads nothing from anyone else.",
+      text: "Until you unsubscribe or ask us to delete it, then it is deleted, not just hidden. The proof of your sign-up and confirmation is kept with your address for as long as you are on the list and is deleted together with it. If you never confirm, your address never makes it onto the list. The application's logs contain no email addresses, names or IP addresses, stay with our hosting provider in the EU and are not used for analytics. Scaleway may process IP addresses in its own platform logs, as described under hosting above. This site sets no cookies and loads nothing from anyone else.",
     },
     {
       heading: "Your rights",

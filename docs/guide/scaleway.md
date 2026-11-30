@@ -17,7 +17,7 @@ The waitlist runs as one Scaleway Serverless Container in the Amsterdam region (
 - **Scaling:** minimum 1, maximum 1. The rate limiters live in memory, so a second instance would double every limit. More than one instance needs a shared store first.
 - **Health check:** HTTP on `/api/health`. Monitoring can use `GET /api/health/detailed` with `Authorization: Bearer <HEALTH_TOKEN>`.
 - **Security:** public, HTTPS only. No Private Network is needed: the app has no database and only talks to Brevo and Umami over HTTPS.
-- **Logs:** the app logs no email addresses, names or IP addresses. Scaleway Cockpit keeps the container's own output and nothing else from this app.
+- **Logs:** the app logs no email addresses, names or IP addresses. Scaleway Cockpit keeps the container's own output and nothing else from this app. Scaleway's own platform may process visitors' IP addresses in its logs, which the privacy policy states.
 
 ## Client address and rate limits
 
