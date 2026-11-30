@@ -44,8 +44,8 @@ export const imprint = {
 export const privacy = {
   title: "Privacy",
   subline:
-    "Short version: we store your email and, if you give it, your first name. We use them to send you updates. That's it.",
-  updated: "last updated 24 oct 2026",
+    "Short version: we store your email and, if you give it, your first name. We use them to send you updates.",
+  updated: "last updated 30 nov 2026",
   sections: [
     {
       heading: "Who is responsible",
@@ -53,19 +53,48 @@ export const privacy = {
     },
     {
       heading: "What we store and why",
-      text: "Your email address, and your first name if you enter it, so we can confirm your sign-up, greet you properly and send you updates. Legal basis is your consent, Art. 6(1)(a) GDPR. We also keep when you signed up and confirmed, together with the consent text you agreed to, so we can prove you asked for the emails. Legal basis is our legitimate interest, Art. 6(1)(f) GDPR.",
+      text: "Your email address, and your first name if you enter it, so we can confirm your sign-up, greet you properly, using the part of your email address before the @ if you give no first name, and send you updates. Legal basis is your consent, Art. 6(1)(a) GDPR. We also keep when you signed up and confirmed, together with the version of the consent text you agreed to, so we can prove you asked for the emails. Legal basis is our legitimate interest, Art. 6(1)(f) GDPR. To prevent abuse, the server also processes a salted hash of your network address and of your email address, which cannot be reversed without our secret key. The hashes live only briefly in the server's memory, at most one day, and are never stored or logged. Legal basis is our legitimate interest in protecting the waitlist from abuse, Art. 6(1)(f) GDPR.",
     },
     {
       heading: "Where it lives and who helps",
-      text: "Levo Studio runs this website on Scaleway Serverless Containers in Amsterdam. Scaleway SAS, 8 rue de la Ville-l'Évêque, 75008 Paris, France, provides the infrastructure under a data processing agreement. The list itself is kept at Brevo, operated by Sendinblue SAS, 17 rue Salneuve, 75017 Paris, France, which stores your address in the EU and sends our emails on our behalf under a data processing agreement. Brevo counts email opens and clicks only anonymously, as totals that are never linked to you. Page views are counted with Umami, which Levo Studio runs on the same Scaleway infrastructure, without cookies, IP addresses or profiles.",
+      text: "Levo Studio runs this website on Scaleway Serverless Containers in Amsterdam. Scaleway SAS, 8 rue de la Ville-l'Évêque, 75008 Paris, France, provides the infrastructure under a data processing agreement. To deliver each page, Scaleway processes your IP address and may keep it in its own platform logs. Legal basis is our legitimate interest in running the site, Art. 6(1)(f) GDPR. The list itself is kept at Brevo, operated by Sendinblue SAS, 17 rue Salneuve, 75017 Paris, France, which stores your address in the EU and sends our emails on our behalf under a data processing agreement. As part of sending them, Brevo keeps logs of these emails with the recipient address, the time and the delivery status, for as long as its settings and its own privacy policy provide. Brevo counts email opens and clicks only anonymously, as totals that are never linked to you. Page views are counted with Umami, which Levo Studio runs on the same Scaleway infrastructure, without cookies, IP addresses or profiles.",
     },
     {
       heading: "How long we keep it",
-      text: "Until you unsubscribe or ask us to delete it, then it is deleted, not just hidden. If you never click the confirmation link, your address never makes it onto the list. Our server logs contain no email addresses, names or IP addresses, stay with our hosting provider in the EU and are not used for analytics. This site sets no cookies and loads nothing from anyone else.",
+      text: "Until you unsubscribe or ask us to delete it, then it is deleted, not just hidden. The proof of your sign-up and confirmation is kept with your address for as long as you are on the list and is deleted together with it. If you never confirm, your address never makes it onto the list. The application's logs contain no email addresses, names or IP addresses, stay with our hosting provider in the EU and are not used for analytics. Scaleway may process IP addresses in its own platform logs, as described under hosting above. This site sets no cookies and loads nothing from anyone else.",
     },
     {
       heading: "Your rights",
       text: "You can ask what we store and have it corrected, deleted, restricted or handed to you (Art. 15 to 18 and 20 GDPR), object to processing (Art. 21) and withdraw consent any time with the unsubscribe link in every email (Art. 7(3)). Write to hello@velve.dev. You can also complain to a data protection authority, for example the State Commissioner for Data Protection Baden-Württemberg.",
+    },
+  ],
+} as const;
+
+export const accessibility = {
+  title: "Accessibility",
+  subline:
+    "Everyone should be able to join the waitlist, whatever device or assistive technology they use.",
+  updated: "last updated 30 nov 2026",
+  sections: [
+    {
+      heading: "Our target",
+      text: "This website aims to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA, the level the European standard EN 301 549 refers to. This covers every page of the site.",
+    },
+    {
+      heading: "How we check it",
+      text: "Every change runs automated accessibility checks with axe on every page and state, at screen widths of 375, 768 and 1280 pixels, before it can go live. Automated tests also check that keyboard focus stays visible and moves to new messages, and that animations stop when your device asks for reduced motion. We have not tested the site with a screen reader yet.",
+    },
+    {
+      heading: "Known limitations",
+      text: "Automated checks cannot find every barrier. The emails we send are not covered by them, and the sign-up form and the confirm and unsubscribe buttons need JavaScript. We know of no other barriers.",
+    },
+    {
+      heading: "Report a barrier",
+      text: "If something on this site is hard or impossible for you to use, write to hello@velve.dev. We reply within two weeks and tell you how we will fix it or how else we can help.",
+    },
+    {
+      heading: "If our answer does not help",
+      text: "In Germany, the market surveillance authority of the federal states for the accessibility of products and services (MLBF) in Magdeburg oversees accessibility requirements and takes complaints.",
     },
   ],
 } as const;

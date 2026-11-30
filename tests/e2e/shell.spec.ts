@@ -43,6 +43,10 @@ test("the footer carries the approved copy, links and a hidden wordmark", async 
   const legal = footer.getByRole("navigation", { name: "Legal" });
   await expect(legal.getByRole("link", { name: "Imprint" })).toHaveAttribute("href", "/imprint");
   await expect(legal.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
+  await expect(legal.getByRole("link", { name: "Accessibility" })).toHaveAttribute(
+    "href",
+    "/accessibility",
+  );
   await expect(
     footer.getByText("No cookies were harmed in the making of this page. There were none."),
   ).toBeVisible();

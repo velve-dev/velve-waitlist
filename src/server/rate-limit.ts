@@ -8,16 +8,22 @@ const maxTrackedKeys = 100_000;
 
 export class WindowLimiter {
   private readonly windows = new Map<string, { count: number; resetAt: number }>();
+  private sweep: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private readonly limit: number,
     private readonly windowMs: number,
   ) {}
 
+  get trackedKeys(): number {
+    return this.windows.size;
+  }
+
   hit(key: string, now: number): LimitDecision {
+    this.forgetExpired(now);
     const current = this.windows.get(key);
     if (current === undefined || current.resetAt <= now) {
-      this.remember(key, { count: 1, resetAt: now + this.windowMs });
+      this.remember(key, { count: 1, resetAt: now + this.windowMs }, now);
       return { allowed: true };
     }
     if (current.count >= this.limit) {
@@ -34,13 +40,37 @@ export class WindowLimiter {
     else current.count -= 1;
   }
 
-  private remember(key: string, window: { count: number; resetAt: number }) {
+  private forgetExpired(now: number) {
+    for (const [key, window] of this.windows) {
+      if (window.resetAt > now) return;
+      this.windows.delete(key);
+    }
+  }
+
+  private remember(key: string, window: { count: number; resetAt: number }, now: number) {
     this.windows.delete(key);
     if (this.windows.size >= maxTrackedKeys) {
       const oldest = this.windows.keys().next();
       if (!oldest.done) this.windows.delete(oldest.value);
     }
     this.windows.set(key, window);
+    this.scheduleSweep(now);
+  }
+
+  private scheduleSweep(now: number) {
+    if (this.sweep !== null) return;
+    const oldest = this.windows.values().next();
+    if (oldest.done) return;
+    const expiresAt = oldest.value.resetAt;
+    this.sweep = setTimeout(
+      () => {
+        this.sweep = null;
+        this.forgetExpired(expiresAt);
+        this.scheduleSweep(expiresAt);
+      },
+      Math.max(0, expiresAt - now),
+    );
+    this.sweep.unref();
   }
 }
 

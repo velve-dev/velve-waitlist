@@ -5,6 +5,7 @@ import { findEmailProblem, mailboxIdentity, normaliseEmail } from "@/lib/email";
 import { cleanFirstName, greetingFor } from "@/lib/name";
 import { BrevoError } from "./brevo";
 import { clientNetwork } from "./client-ip";
+import { isCrossSite } from "./fetch-site";
 import { createConfirmToken, readFormTokenIssuedAt } from "./link-tokens";
 import { logEvent } from "./log";
 import { anonymousKey, stableKey } from "./rate-limit";
@@ -32,11 +33,6 @@ function looksAutomated(fields: SignupFields, services: Services, now: number): 
   const issuedAt = readFormTokenIssuedAt(fields.formToken, services.config.tokenKey);
   if (issuedAt === null) return true;
   return now - issuedAt < services.config.limits.minFormSeconds * 1000 || issuedAt > now;
-}
-
-function isCrossSite(headers: Headers): boolean {
-  const fetchSite = headers.get("sec-fetch-site");
-  return fetchSite !== null && fetchSite !== "same-origin";
 }
 
 export async function handleSignup(request: Request, services: Services): Promise<Response> {

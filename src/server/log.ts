@@ -11,6 +11,7 @@ export type LogEvent =
   | "contact_confirmed"
   | "contact_already_listed"
   | "confirm_link_invalid"
+  | "confirm_rejected"
   | "welcome_mail_sent"
   | "welcome_mail_failed"
   | "contact_deleted"
@@ -19,6 +20,7 @@ export type LogEvent =
   | "webhook_rejected"
   | "webhook_processed"
   | "link_rate_limited"
+  | "server_action_probe"
   | "config_invalid"
   | "upstream_failed"
   | "unexpected_error";

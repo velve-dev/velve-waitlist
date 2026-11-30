@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confirmSignup } from "@/server/confirm";
+import { confirmSignup, handleConfirm, isValidConfirmToken } from "@/server/confirm";
 import {
   createConfirmToken,
   createUnsubscribeToken,
@@ -88,6 +88,109 @@ describe("confirmSignup under concurrent clicks", () => {
     await Promise.all(services.deferred);
     expect(outcomes.map((outcome) => outcome.kind).sort()).toEqual(["alreadyListed", "confirmed"]);
     expect(services.brevo.sent).toHaveLength(1);
+  });
+});
+
+function confirmRequest(body: unknown, headers: Record<string, string> = {}) {
+  return new Request("https://velve.test/api/confirm", {
+    method: "POST",
+    headers: { "content-type": "application/json", "sec-fetch-site": "same-origin", ...headers },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+}
+
+describe("opening a confirmation link", () => {
+  it("only checks the token and never touches Brevo", async () => {
+    const { services, token } = setup();
+    const calls: string[] = [];
+    for (const method of ["isOnList", "addToList", "sendMail", "deleteContact"] as const) {
+      const original = services.brevo[method] as (...args: unknown[]) => Promise<unknown>;
+      (services.brevo as Record<string, unknown>)[method] = (...args: unknown[]) => {
+        calls.push(method);
+        return original(...args);
+      };
+    }
+    expect(isValidConfirmToken(token(), services)).toBe(true);
+    expect(isValidConfirmToken("broken", services)).toBe(false);
+    await Promise.all(services.deferred);
+    expect(calls).toEqual([]);
+    expect(services.brevo.listed.size).toBe(0);
+  });
+
+  it("treats an expired link as invalid", () => {
+    const { services, token } = setup({ CONFIRM_TOKEN_TTL_SECONDS: "3600" });
+    expect(isValidConfirmToken(token(), services)).toBe(false);
+  });
+});
+
+describe("handleConfirm", () => {
+  it("confirms on POST with the token in the body", async () => {
+    const { services, token } = setup();
+    const response = await handleConfirm(confirmRequest({ token: token() }), services);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await response.json()).toEqual({ status: "confirmed", firstName: "Alex" });
+    expect(services.brevo.listed.has("alex@company.com")).toBe(true);
+    await Promise.all(services.deferred);
+    expect(services.brevo.sent).toHaveLength(1);
+  });
+
+  it("answers a replayed POST as already listed without writing or mailing again", async () => {
+    const { services, token } = setup();
+    const link = token();
+    await handleConfirm(confirmRequest({ token: link }), services);
+    await Promise.all(services.deferred);
+    const attributes = services.brevo.listed.get("alex@company.com");
+    const replay = await handleConfirm(confirmRequest({ token: link }), services);
+    expect(replay.status).toBe(200);
+    expect(await replay.json()).toEqual({ status: "alreadyListed" });
+    await Promise.all(services.deferred);
+    expect(services.brevo.listed.get("alex@company.com")).toBe(attributes);
+    expect(services.brevo.sent).toHaveLength(1);
+  });
+
+  it("accepts requests without Sec-Fetch-Site, like the sign-up endpoint", async () => {
+    const { services, token } = setup();
+    const request = new Request("https://velve.test/api/confirm", {
+      method: "POST",
+      body: JSON.stringify({ token: token() }),
+    });
+    expect((await handleConfirm(request, services)).status).toBe(200);
+  });
+
+  it.each(["cross-site", "same-site", "none"])(
+    "refuses a %s request without touching Brevo",
+    async (fetchSite) => {
+      const { services, token } = setup();
+      const response = await handleConfirm(
+        confirmRequest({ token: token() }, { "sec-fetch-site": fetchSite }),
+        services,
+      );
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({ error: "cross_site" });
+      expect(services.brevo.listed.size).toBe(0);
+    },
+  );
+
+  it.each([
+    ["a broken token", { token: "broken" }],
+    ["no token", {}],
+    ["a token that is not a string", { token: 7 }],
+    ["a body that is not JSON", "token=abc"],
+    ["an oversized body", { token: "a".repeat(5000) }],
+  ])("answers 400 for %s", async (_label, body) => {
+    const { services } = setup();
+    const response = await handleConfirm(confirmRequest(body), services);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "invalid_link" });
+    expect(services.brevo.listed.size).toBe(0);
+  });
+
+  it("refuses an expired token", async () => {
+    const { services, token } = setup({ CONFIRM_TOKEN_TTL_SECONDS: "3600" });
+    const response = await handleConfirm(confirmRequest({ token: token() }), services);
+    expect(response.status).toBe(400);
+    expect(services.brevo.listed.size).toBe(0);
   });
 });
 

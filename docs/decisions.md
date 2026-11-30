@@ -6,7 +6,7 @@ Architecture decision records for the waitlist. Records are only appended. A lat
 
 **Status:** accepted, 2026-10-18
 
-The brief asked for the design canvas files to be committed unchanged under `docs/design/source/`. The owner decided against it before the first push: the canvas notes and the design system README describe unreleased product details, and history is never rewritten, so anything pushed would stay public once the repository opens. The repository holds a derived specification (`docs/design/README.md`), the tokens and the logo mark. `CLAUDE.md` explains how agents fetch the source from the artifacts into the ignored `docs/design/source/` folder.
+The brief asked for the design canvas files to be committed unchanged under `docs/design/source/`. The owner decided against it before the first push: the canvas notes and the design system README describe unreleased product details, and history is never rewritten, so anything pushed would stay public once the repository opens. The repository holds a derived specification (`docs/design/README.md`), the tokens and the logo mark. `CONTRIBUTING.md` explains that maintainers with access keep the source in the ignored `docs/design/source/` folder.
 
 ## ADR 2: License the code under MIT
 
@@ -159,7 +159,7 @@ The waitlist and Umami now run on Scaleway (ADR 20), so the privacy policy no lo
 
 Actions, npm packages and the Node base image in `Dockerfile.dokploy` are pinned to exact versions and digests, so they only move when someone bumps them. `.github/dependabot.yml` lets Dependabot check all three once a week from the repository root. Minor and patch updates of each ecosystem arrive together in one pull request, and every major update arrives in its own, so a breaking change can be read and tested on its own. Dependabot finds `Dockerfile.dokploy` by itself, because it reads every file in the directory whose name contains `Dockerfile`.
 
-Commits and pull request titles start with `build(deps):` for npm and Docker and `ci(deps):` for actions, because the repository allows only the Conventional Commit types listed in `CLAUDE.md`. An npm update that touches only development dependencies reads `build(deps-dev):`, since Dependabot sets the scope itself. A new Node base image also needs `.nvmrc` and `engines.node` moved in the same pull request. Dependabot changes only `Dockerfile.dokploy`, and pnpm 12 no longer reads `engine-strict` from `.npmrc`, so the image would build on the new version anyway. `tests/unit/node-version.test.ts` compares the three, and the verify job in CI shows the mismatch.
+Commits and pull request titles start with `build(deps):` for npm and Docker and `ci(deps):` for actions, because the repository allows only the Conventional Commit types listed in `CONTRIBUTING.md`. An npm update that touches only development dependencies reads `build(deps-dev):`, since Dependabot sets the scope itself. A new Node base image also needs `.nvmrc` and `engines.node` moved in the same pull request. Dependabot changes only `Dockerfile.dokploy`, and pnpm 12 no longer reads `engine-strict` from `.npmrc`, so the image would build on the new version anyway. `tests/unit/node-version.test.ts` compares the three, and the verify job in CI shows the mismatch.
 
 Dependabot's commits are authored by the Dependabot bot, not by the owner's identity, and their body carries Dependabot's metadata, with lines like `updated-dependencies:` and a sign-off line. The owner accepts this when merging such pull requests through GitHub. The identity and trailer rules govern commits made by people and agents in this repository, and Dependabot's commits pass the same CI before they are merged.
 
@@ -186,3 +186,60 @@ The owner chose Node 26.12.1 for local work, CI and the image, although Node 24 
 The official Node images from Node 25 on ship without corepack, so `corepack enable` no longer works in the image. Each stage that runs pnpm now copies `package.json` first and installs pnpm with `npm install --global --ignore-scripts` from the `packageManager` field, which stays the only place that names the pnpm version. npm picks the native pnpm binary for musl as an optional dependency, and the wrapper runs it without install scripts. The runtime stage installs nothing. `tests/unit/dockerfile.test.ts` fails when the image uses corepack, names a pnpm version of its own or pulls a base image without a digest.
 
 `@types/node` follows the runtime major, so it moves to the newest 26.x release with the runtime.
+
+## ADR 25: One required status check for main
+
+**Status:** accepted, 2026-11-30, extends ADR 16
+
+CI already ran on pull requests, but nothing in the repository named the check that has to pass before a merge, and requiring `verify` and `image` one by one would break every time a job is added or renamed. The CI workflow now ends with a job `ci-passed` that needs every other CI job, runs with `if: always()` and fails unless every needed job reports `success`, so a failed, cancelled or skipped job blocks it. The owner makes `ci-passed` the single required status check for `main`. A unit test fails when a CI job is missing from its `needs` list.
+
+The deploy workflow was already gated: it runs on `workflow_run` of CI for `main` and only deploys when that run came from a push and concluded with `success`, which now includes `ci-passed`. Its steps and secrets are unchanged.
+
+## ADR 26: Turn away server action probes in the proxy
+
+**Status:** accepted, 2026-11-30, extends ADR 11 and ADR 13
+
+Scanners send requests with a `Next-Action` header and made-up IDs such as `y`, looking for Next.js server actions. The app has none, so Next answered "Server action not found." and wrote a multi-line error with a stack trace to the log for every probe, which buried the events that matter. The proxy now answers every request that carries the header, whatever the method, with an empty 404, the resource policy, the fixed security headers and `no-store`, before Next sees it, and logs a single `server_action_probe` line without path, address or header value. Probes are not counted against the link limits, because answering them costs nothing.
+
+The main proxy matcher skips the static and mail asset paths, so a second matcher entry runs the proxy on every path whenever the header is present. Unit tests check the answer, the log line and the matcher, and the end-to-end suite sends probes to pages, API routes and real and missing assets. If the app ever gains a server action, this check has to go first.
+
+## ADR 27: Confirm with a button, not on GET
+
+**Status:** accepted, 2026-11-30, supersedes ADR 7
+
+ADR 7 kept confirming on `GET /confirm/<token>` and recorded the risk that mail scanners in corporate inboxes fetch links before the person does and so confirm on their behalf. The owner decided to close that gap. Opening the link now only checks the sealed token, without any Brevo call, and shows a centred message page: Lucide `mail-check` in the primary colour, "Confirm your email", "One click and you are on the list." and a Confirm button. Broken and expired links keep their own page.
+
+The button sends `POST /api/confirm` with the token in a JSON body, so the token never appears in another URL. The endpoint refuses requests whose `Sec-Fetch-Site` is present and not `same-origin` with 403 and logs `confirm_rejected` with the code `cross_site`, the same rule ADR 23 applies to sign-ups. It then runs the existing confirmation: token, purpose and expiry checks, the Brevo membership check, one write and one welcome mail per address, and concurrent requests handled as one. A replayed POST gets "You're already in" and writes nothing. The proxy counts the endpoint in the link limit together with the pages. The result replaces the prompt in place, "You're in" and "You're already in" in the same layout as before, with focus on the result. An upstream failure shows the generic error page, as the GET did before, and a rate limit shows the rate-limit sentence under the button so the person can try again.
+
+The confirmation mail still says "One click and you're in" and its button "Confirm my email". The page adds a second click, which is the price of keeping scanners out.
+
+## ADR 28: Privacy policy names the abuse hashes, the proof retention and the platform logs
+
+**Status:** accepted, 2026-11-30, extends ADR 21
+
+The owner approved three changes to the privacy policy, and the date line moves to 30 Nov 2026.
+
+- **Abuse hashes:** the limiters key on an HMAC of the network address with a daily salt and on an HMAC of the mailbox (ADR 12, ADR 20). The policy now says that a salted, non-reversible hash of the network address and of the email address is processed briefly in memory, at most one day, and never stored or logged, under Art. 6(1)(f) GDPR. To keep "at most one day" true, the limiter drops expired windows on every request and, through a timer set to the oldest window's end, also when no request arrives. The configuration refuses any limit window longer than 86400 seconds, including `CONFIRM_MAIL_INTERVAL_SECONDS`, so no setting can break the sentence.
+- **Proof of consent:** `SIGNUP_AT`, `CONFIRMED_AT` and `CONSENT_VERSION` are attributes of the Brevo contact, and every way of leaving the list deletes the contact (ADR 8). The policy now says that this proof is kept for as long as the address is on the list and is deleted together with it, and that it records the version of the consent text, not the text. "If you never click the confirmation link" becomes "If you never confirm", because opening the link alone no longer lists anyone (ADR 27).
+- **Logs:** "Our server logs contain no IP addresses" was wider than what the app controls. The policy now says that the application's logs contain no email addresses, names or IP addresses, and the hosting section says that Scaleway processes the IP address to deliver each page and may keep it in its own platform logs, under Art. 6(1)(f) GDPR.
+- **Follow-up wording:** the owner also approved dropping "That's it." from the subline, which no longer held, saying that the greeting falls back to the part of the address before the @, describing the hashes as impossible to reverse without our secret key instead of non-reversible, and a sentence that Brevo keeps logs of the transactional mails it sends, with recipient, time and delivery status, as its settings and privacy policy provide. The tracking sentence stays and becomes true with the Brevo checklist in `TODO.md`.
+
+## ADR 29: Contributor rules live in CONTRIBUTING.md
+
+**Status:** accepted, 2026-11-30, extends ADR 1 and ADR 22
+
+The repository carried a rules file and a reviewer brief written for coding assistants, next to a short `CONTRIBUTING.md`. Two sets of rules drift apart, and the assistant files named private links to the design source. They are removed. Every rule a contributor needs, from commit format and gates to branches, review points, code style and the design-source note, now lives in `CONTRIBUTING.md` in neutral wording and without the private links. Earlier records that pointed to the old file now point to `CONTRIBUTING.md`.
+
+## ADR 30: Audit runtime dependencies in CI and smoke-test every deploy
+
+**Status:** accepted, 2026-11-30, extends ADR 25
+
+The owner asked for checks that are solid without being heavy. CI gains a third job, `audit`, which runs `pnpm audit --prod --audit-level=high` against the lockfile. Only runtime dependencies count, because development tools never reach the image, and only high and critical advisories fail it, so a moderate advisory in a dependency of a dependency does not block every merge. It retries twice, 15 seconds apart, so a registry hiccup does not make CI red; a real advisory fails all three attempts. `ci-passed` needs it like every other job.
+
+The deploy job ends with a smoke check: once Scaleway reports the new image as ready, it calls the public `GET /api/health` on `https://velve.dev` up to six times, ten seconds apart, and fails the job unless an attempt ends with exactly 200. Redirects are followed, so only the final answer counts, and any other final status is a failure. The route needs no token, so the check logs nothing secret. The production URL is set once as `SITE_URL` in the workflow, the same name the app uses. The check only runs when the container step runs, that is when `SCW_CONTAINER_ID` is set.
+
+## ADR 31: An accessibility statement next to the legal pages
+
+**Status:** accepted, 2026-11-30
+
+The end-to-end suite already holds every page to axe at three widths, but the site said nothing about it. `/accessibility` now states the target, WCAG 2.1 AA as referenced by EN 301 549, how the site is checked, the known limitations, a contact for barriers with a reply within two weeks, and the market surveillance authority of the German states (MLBF) as a neutral pointer for complaints. It says what was actually done: automated axe, keyboard focus and reduced-motion checks on every change, and no screen-reader testing yet. It makes no claim about which law applies to the waitlist. The page uses the legal page layout with the date line of the privacy policy and is linked in the footer after Privacy. Its strings are approved copy, and it is part of every page-level check: axe at 375, 768 and 1280 px, the privacy and header checks, and the legal placeholder guard.

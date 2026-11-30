@@ -20,6 +20,7 @@ env:
   SCW_REGISTRY: rg.nl-ams.scw.cloud
   SCW_IMAGE: rg.nl-ams.scw.cloud/levo-studio/velve-waitlist
   SCW_REGION: nl-ams
+  SITE_URL: https://velve.dev
 
 jobs:
   deploy:
@@ -33,12 +34,12 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
-      - uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
         with:
           registry: ${{ env.SCW_REGISTRY }}
           username: nologin
@@ -93,4 +94,17 @@ jobs:
             sleep 10
           done
           echo "Timed out waiting for Scaleway" >&2
+          exit 1
+      - name: Check the live health route
+        if: vars.SCW_CONTAINER_ID != ''
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            status=$(curl --silent --location --output /dev/null --max-time 10 --write-out '%{http_code}' "$SITE_URL/api/health" || true)
+            if [ "$status" = "200" ]; then
+              echo "$SITE_URL/api/health answers 200"
+              exit 0
+            fi
+            echo "Attempt $attempt: health route answered $status"
+            sleep 10
+          done
           exit 1

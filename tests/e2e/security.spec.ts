@@ -1,10 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { imprint, privacy } from "../../src/content/legal";
+import { confirmed, confirmPrompt, form } from "../../src/content/copy";
+import { accessibility, imprint, privacy } from "../../src/content/legal";
 import { mockApiKey } from "../support/brevo-mock";
 import { brevoMockUrl, e2eHealthToken, e2eWebhookSecret } from "../support/e2e-env";
 import {
+  confirmFrom,
   expectNoSeriousA11yViolations,
   linkFrom,
   saveScreen,
@@ -19,6 +21,7 @@ const pages = [
   "/",
   "/imprint",
   "/privacy",
+  "/accessibility",
   "/unsubscribed",
   "/unsubscribe/broken",
   "/confirm/broken",
@@ -66,7 +69,15 @@ test("pages make no foreign requests, set no cookies and store nothing", async (
     await page.goto(path);
     await page.waitForLoadState("networkidle");
   }
-  await signUp(page, uniqueEmail("privacy"));
+  const email = uniqueEmail("privacy");
+  await signUp(page, email);
+  await page.goto(
+    linkFrom(await waitForMail(email, "Confirm your spot on the Velve waitlist"), "/confirm"),
+  );
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: confirmPrompt.confirm }).click();
+  await expect(page.getByRole("heading", { name: confirmed.title, exact: true })).toBeVisible();
+  await page.waitForLoadState("networkidle");
   expect(watched.foreignRequests).toEqual([]);
   expect(watched.cookieHeaders).toEqual([]);
   expect(watched.policyViolations).toEqual([]);
@@ -231,7 +242,7 @@ test("analytics runs through our origin and never sees link tokens", async ({ pa
     await waitForMail(email, "Confirm your spot on the Velve waitlist"),
     "/confirm",
   );
-  await page.goto(link);
+  await confirmFrom(page, link);
   await expect(page.getByRole("heading", { name: "You're in" })).toBeVisible();
   const token = link.split("/").at(-1)!;
   await expect
@@ -270,5 +281,55 @@ for (const viewport of viewports) {
     }
     await expectNoSeriousA11yViolations(page);
     await saveScreen(page, `privacy-${viewport.width}`);
+    const response = await page.goto("/accessibility");
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1, name: accessibility.title })).toBeVisible();
+    await expect(page.getByText(accessibility.updated)).toBeVisible();
+    for (const section of accessibility.sections) {
+      await expect(page.getByRole("heading", { level: 2, name: section.heading })).toBeVisible();
+    }
+    await expect(
+      page.getByRole("main").getByRole("link", { name: "hello@velve.dev" }),
+    ).toHaveAttribute("href", "mailto:hello@velve.dev");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+    await expectNoSeriousA11yViolations(page);
+    await saveScreen(page, `accessibility-${viewport.width}`);
   });
 }
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the accessibility statement names the sign-up form as needing it", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: form.submit })).toBeDisabled();
+    const limitations = accessibility.sections.find(
+      (section) => section.heading === "Known limitations",
+    );
+    expect(limitations?.text).toContain("the sign-up form");
+  });
+});
+
+test("server action probes are turned away before they reach Next", async ({ request }) => {
+  for (const path of [
+    "/",
+    "/privacy",
+    "/api/health",
+    "/missing",
+    "/email/missing",
+    "/email/logo-mark.png",
+    "/icon.svg",
+    "/_next/static/missing.js",
+  ]) {
+    const response = await request.post(path, {
+      headers: { "next-action": "y", "content-type": "text/plain;charset=UTF-8" },
+      data: "[]",
+    });
+    expect(response.status(), path).toBe(404);
+    expect(await response.text(), path).toBe("");
+    const headers = response.headers();
+    expect(headers["content-security-policy"], path).toContain("default-src 'none'");
+    expect(headers["x-content-type-options"], path).toBe("nosniff");
+    expect(headers["cache-control"], path).toBe("no-store");
+  }
+});

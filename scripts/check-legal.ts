@@ -3,7 +3,12 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const root = process.env.CHECK_ROOT ?? path.resolve(import.meta.dirname, "..");
-const legalFiles = ["src/content/legal.ts", "src/app/imprint/page.tsx", "src/app/privacy/page.tsx"];
+const legalFiles = [
+  "src/content/legal.ts",
+  "src/app/imprint/page.tsx",
+  "src/app/privacy/page.tsx",
+  "src/app/accessibility/page.tsx",
+];
 
 if (process.env.SITE_INDEXABLE?.trim() !== "true") {
   console.log("legal check skipped, site is not indexable");

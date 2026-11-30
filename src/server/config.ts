@@ -42,6 +42,8 @@ export class ConfigError extends Error {
 
 type Env = Record<string, string | undefined>;
 
+const maxWindowSeconds = 86_400;
+
 export function readConfig(env: Env): Config {
   const invalid: string[] = [];
 
@@ -62,6 +64,12 @@ export function readConfig(env: Env): Config {
       invalid.push(key);
       return fallback;
     }
+    return value;
+  };
+
+  const limitWindow = (key: string, fallback: number): number => {
+    const value = positiveNumber(key, fallback);
+    if (value > maxWindowSeconds && !invalid.includes(key)) invalid.push(key);
     return value;
   };
 
@@ -106,15 +114,15 @@ export function readConfig(env: Env): Config {
     limits: {
       dailySendCap: positiveNumber("DAILY_SEND_CAP", 150),
       signupsPerIp: positiveNumber("SIGNUP_LIMIT_PER_IP", 5),
-      signupWindowSeconds: positiveNumber("SIGNUP_LIMIT_WINDOW_SECONDS", 600),
-      confirmMailIntervalSeconds: positiveNumber("CONFIRM_MAIL_INTERVAL_SECONDS", 86_400),
+      signupWindowSeconds: limitWindow("SIGNUP_LIMIT_WINDOW_SECONDS", 600),
+      confirmMailIntervalSeconds: limitWindow("CONFIRM_MAIL_INTERVAL_SECONDS", 86_400),
       minFormSeconds: positiveNumber("MIN_FORM_SECONDS", 1.5),
       linkRequestsPerIp: positiveNumber("LINK_LIMIT_PER_IP", 30),
-      linkWindowSeconds: positiveNumber("LINK_LIMIT_WINDOW_SECONDS", 600),
+      linkWindowSeconds: limitWindow("LINK_LIMIT_WINDOW_SECONDS", 600),
       webhookRequestsPerIp: positiveNumber("WEBHOOK_LIMIT_PER_IP", 300),
-      webhookWindowSeconds: positiveNumber("WEBHOOK_LIMIT_WINDOW_SECONDS", 60),
+      webhookWindowSeconds: limitWindow("WEBHOOK_LIMIT_WINDOW_SECONDS", 60),
       analyticsRequestsPerIp: positiveNumber("ANALYTICS_LIMIT_PER_IP", 60),
-      analyticsWindowSeconds: positiveNumber("ANALYTICS_LIMIT_WINDOW_SECONDS", 60),
+      analyticsWindowSeconds: limitWindow("ANALYTICS_LIMIT_WINDOW_SECONDS", 60),
       confirmTokenTtlSeconds: positiveNumber("CONFIRM_TOKEN_TTL_SECONDS", 604_800),
     },
     umami: readUmami(env),

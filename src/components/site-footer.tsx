@@ -49,6 +49,9 @@ export function SiteFooter() {
           <Link href="/privacy" className={footerLink}>
             {footer.privacy}
           </Link>
+          <Link href="/accessibility" className={footerLink}>
+            {footer.accessibility}
+          </Link>
         </nav>
 
         <div className="col-span-full flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-6 font-mono text-12 leading-normal font-medium tracking-[-0.01em] text-muted">

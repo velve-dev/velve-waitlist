@@ -29,6 +29,7 @@ export const footer = {
   legalHeading: "Legal",
   imprint: "Imprint",
   privacy: "Privacy",
+  accessibility: "Accessibility",
   cookies: "No cookies were harmed in the making of this page. There were none.",
   copyright: "© 2026 Levo Studio",
   wordmark: "velve",
@@ -65,6 +66,12 @@ export const submitted = {
   body: "Click the link we've sent to {email}. Typo?",
   typo: "Typo?",
   hint: "Nothing there? Check your spam folder. Each address gets one link a day.",
+} as const;
+
+export const confirmPrompt = {
+  title: "Confirm your email",
+  body: "One click and you are on the list.",
+  confirm: "Confirm",
 } as const;
 
 export const confirmed = {

@@ -4,16 +4,9 @@ This is the visual specification for the Velve waitlist, derived from the design
 
 ## Where the source lives
 
-The design source is not part of this repository. It sits in two claude.ai artifacts behind the owner's login:
+The design source is not part of this repository. Levo Studio keeps it privately: the design canvas "Velve waitlist" (the main page, footer, legal pages and emails) and the Velve Design System (tokens, logo mark and notes). Maintainers with access may save it under `docs/design/source/`, which git ignores. Nothing from that folder is committed: the source carries unreleased product detail and internal notes. Only [`tokens.json`](tokens.json) and [`logo-mark.svg`](logo-mark.svg) are committed copies.
 
-| Artifact                                                                            | Files                                                                                                                     |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Design canvas "Velve waitlist", `https://claude.ai/artifact/RiCajpGtPrQFoJWzxT2yjJ` | `project/Main.dc.html`, `project/Footer.dc.html`, `project/Legal.dc.html`, `project/Email.dc.html`, `project/canvas.json` |
-| Velve Design System, `https://claude.ai/artifact/K56a2VENtSLKy3Tf3ghZ67`            | `project/tokens.json`, `project/assets/logo-mark.svg`, `project/README.md`                                                |
-
-An agent with the Artifact tool reads them with `action: "read"`, the `url` above and the paths as `paths`, and saves them under `docs/design/source/`, which git ignores. Nothing from that folder is committed: the source carries unreleased product detail and internal notes. Only [`tokens.json`](tokens.json) and [`logo-mark.svg`](logo-mark.svg) are committed copies.
-
-A `.dc.html` file is a design template, not production code to copy. It is plain HTML with inline styles, `{{placeholders}}`, `<sc-if>` conditions and a `Component` class whose `renderVals()` returns the values. Read a state by setting `state` and `mobile`, working out `renderVals()` and substituting the placeholders.
+A `.dc.html` file in the source is a design template, not production code to copy. It is plain HTML with inline styles, `{{placeholders}}`, `<sc-if>` conditions and a `Component` class whose `renderVals()` returns the values. Read a state by setting `state` and `mobile`, working out `renderVals()` and substituting the placeholders.
 
 PNG exports of the artboards may be placed in `docs/design/reference/` for visual comparison. That folder is ignored as well.
 
@@ -88,27 +81,28 @@ All transitions use `cubic-bezier(.2,.6,.25,1)`: 120 ms for hover and focus, 180
 
 ## Centred message pages
 
-Unsubscribe confirm, unsubscribed, invalid link, broken confirmation link, 404 and 500.
+Confirm email, unsubscribe confirm, unsubscribed, invalid link, broken confirmation link, 404 and 500.
 
 - Main padding `48px 16px 88px` mobile, `96px 24px 144px` desktop.
 - Column max 460 px, min height 440 px mobile / 520 px desktop, content vertically centred, gap 8.
 - Tile as above with 24 px below it. Icon colour: primary for confirm and 404, live green for done, muted for broken links.
 - Title 28 px weight 600 line height 1.2 tracking -0.02em. Text 16 px weight 400 line height 1.55 muted. Links in `#B8A6FF`.
-- Buttons 48 px mobile / 40 px desktop. The unsubscribe pair sits in a row with gap 8 and padding-top 24, stacked in a column on mobile. Single buttons get margin-top 24.
+- Buttons 48 px mobile / 40 px desktop. The Confirm button on the confirm email page is a single primary button, full width on mobile. The unsubscribe pair sits in a row with gap 8 and padding-top 24, stacked in a column on mobile. Single buttons get margin-top 24.
 - 404 shows the Geist Mono 12 px faint line `404 · not found` above the title. The 500 page uses the same layout.
 
 | Page                | Icon                |
 | ------------------- | ------------------- |
+| Confirm email       | Lucide `mail-check` |
 | Unsubscribe confirm | Lucide `mail-minus` |
 | Unsubscribed        | Lucide `check`      |
 | Invalid link        | Lucide `link-2-off` |
 | 404 and 500         | Lucide `search-x`   |
 
-## Imprint and privacy
+## Imprint, privacy and accessibility
 
 - Article max 600 px, gap 40. Title block centred, gap 12: `h1` 40 px as on the main page, subline 16 px muted.
 - Imprint sections: gap 8, heading 12 px weight 500 tracking 0.04em uppercase muted, body 16 px line height 1.65 (address and contact primary, liability and copyright muted).
-- Privacy: Geist Mono 12 px faint date under the subline. Sections with 20 px weight 600 headings, body 16 px line height 1.65 muted, links `#B8A6FF`.
+- Privacy and accessibility: Geist Mono 12 px faint date under the subline. Sections with 20 px weight 600 headings, body 16 px line height 1.65 muted, links `#B8A6FF`.
 
 ## Footer
 

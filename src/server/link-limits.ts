@@ -14,6 +14,7 @@ export function limitedGroupFor(pathname: string): LimitedGroup | null {
   if (pathname === "/stats/api/send") return "analytics";
   if (
     pathname.startsWith("/confirm/") ||
+    pathname === "/api/confirm" ||
     pathname.startsWith("/unsubscribe/") ||
     pathname.startsWith("/api/unsubscribe/")
   ) {
