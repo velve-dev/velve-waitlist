@@ -56,8 +56,19 @@ Every secret and every tunable comes from the environment. `.env.example` lists 
 
 `pnpm verify` runs formatting, ESLint and knip, TypeScript, the comment, secret and copy checks, unit tests, the mail check, the production build with its legal guard, and the end-to-end suite with accessibility, privacy and header checks. The pre-push hook runs it before every push. `pnpm docker:check` builds and starts the image and runs in CI.
 
-CI runs on every pull request and on every push to `main`, with two jobs: `verify` runs `pnpm verify`, and `image` runs `pnpm docker:check`. A third job, `ci-passed`, waits for both and fails unless both succeeded, also when one of them failed or was cancelled. It is the one status check to require for `main`: in the repository settings, add a branch rule or ruleset for `main` that requires pull requests and the status check `ci-passed`. A new CI job joins its `needs` list, and `tests/unit/ci-workflow.test.ts` fails when one is missing, so the required check never has to change.
+CI runs on every pull request and on every push to `main`. Its jobs:
 
-The deploy workflow does not run on a push. It starts when CI completes on `main`, and its job only runs when that CI run was a push and finished successfully, so a red `verify` or `image` job never reaches production.
+- **`verify`** installs the locked dependencies and runs `pnpm verify`: formatting, lint and unused code, types, the comment, secret and copy checks, unit tests, the mail check, the production build and the end-to-end suite with its accessibility, privacy and header checks.
+- **`image`** runs `pnpm docker:check`. It builds the production image, starts it, waits for a healthy container health check and fails if the container runs as root.
+- **`audit`** runs `pnpm audit --prod --audit-level=high` against the lockfile and fails on a high or critical advisory in a runtime dependency. It retries twice so a registry hiccup does not turn CI red.
+- **`ci-passed`** waits for all of the above with `if: always()` and fails unless every one of them succeeded, so a failed, cancelled or skipped job blocks it. It is the one status check to require in the ruleset for `main`, together with pull requests. A new CI job joins its `needs` list, and `tests/unit/ci-workflow.test.ts` fails when one is missing, so the required check never has to change.
+
+The deploy workflow does not run on a push:
+
+- **Gate:** it starts when CI completes on `main` and only deploys when that run was a push and concluded with success. It checks out exactly the commit CI tested, so a red or cancelled CI run never reaches production.
+- **One at a time:** the concurrency group `deploy` never runs two deploys in parallel and never cancels one that is running.
+- **Smoke check:** after Scaleway reports the new image as ready, the job calls the public `GET /api/health` on `https://velve.dev` and fails unless it answers 200 within six retries. The route needs no token, so nothing secret reaches the log.
+
+`tests/unit/deploy-gate.test.ts` holds the workflow to these rules.
 
 Once a week Dependabot opens pull requests for new versions of the actions, the npm packages and the Node base image. They run through the same CI as every other pull request before the owner merges them.

@@ -228,3 +228,11 @@ The owner approved three changes to the privacy policy, and the date line moves 
 **Status:** accepted, 2026-11-30, extends ADR 1 and ADR 22
 
 The repository carried a rules file and a reviewer brief written for coding assistants, next to a short `CONTRIBUTING.md`. Two sets of rules drift apart, and the assistant files named private links to the design source. They are removed. Every rule a contributor needs, from commit format and gates to branches, review points, code style and the design-source note, now lives in `CONTRIBUTING.md` in neutral wording and without the private links. Earlier records that pointed to the old file now point to `CONTRIBUTING.md`.
+
+## ADR 30: Audit runtime dependencies in CI and smoke-test every deploy
+
+**Status:** accepted, 2026-11-30, extends ADR 25
+
+The owner asked for checks that are solid without being heavy. CI gains a third job, `audit`, which runs `pnpm audit --prod --audit-level=high` against the lockfile. Only runtime dependencies count, because development tools never reach the image, and only high and critical advisories fail it, so a moderate advisory in a dependency of a dependency does not block every merge. It retries twice, 15 seconds apart, so a registry hiccup does not make CI red; a real advisory fails all three attempts. `ci-passed` needs it like every other job.
+
+The deploy job ends with a smoke check: once Scaleway reports the new image as ready, it calls the public `GET /api/health` on `https://velve.dev` with `curl --fail` and six retries ten seconds apart, and fails the job if no attempt answers 200. The route needs no token, so the check logs nothing secret. The production URL is set once as `SITE_URL` in the workflow, the same name the app uses. The check only runs when the container step runs, that is when `SCW_CONTAINER_ID` is set.

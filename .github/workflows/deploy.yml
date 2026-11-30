@@ -20,6 +20,7 @@ env:
   SCW_REGISTRY: rg.nl-ams.scw.cloud
   SCW_IMAGE: rg.nl-ams.scw.cloud/levo-studio/velve-waitlist
   SCW_REGION: nl-ams
+  SITE_URL: https://velve.dev
 
 jobs:
   deploy:
@@ -94,3 +95,9 @@ jobs:
           done
           echo "Timed out waiting for Scaleway" >&2
           exit 1
+      - name: Check the live health route
+        if: vars.SCW_CONTAINER_ID != ''
+        run: |
+          curl --fail --silent --show-error --output /dev/null --max-time 10 \
+            --retry 6 --retry-delay 10 --retry-all-errors "$SITE_URL/api/health"
+          echo "$SITE_URL/api/health answers 200"

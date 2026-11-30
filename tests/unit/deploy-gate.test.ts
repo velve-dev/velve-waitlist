@@ -28,4 +28,20 @@ describe("deploy gate", () => {
     const jobNames = [...jobsSection.matchAll(/^ {2}([\w-]+):$/gm)].map((match) => match[1]);
     expect(jobNames).toEqual(["deploy"]);
   });
+
+  it("never runs two deploys at once and never cancels a running one", () => {
+    expect(workflow).toContain("\nconcurrency:\n  group: deploy\n  cancel-in-progress: false\n");
+  });
+
+  it("checks the public health route after updating the container", () => {
+    const update = workflow.indexOf("- name: Update the Scaleway container");
+    const smoke = workflow.indexOf("- name: Check the live health route");
+    expect(update).toBeGreaterThan(0);
+    expect(smoke).toBeGreaterThan(update);
+    const step = workflow.slice(smoke);
+    expect(step).toContain("--fail");
+    expect(step).toContain("--retry 6");
+    expect(step).toContain('"$SITE_URL/api/health"');
+    expect(workflow).toMatch(/^ {2}SITE_URL: https:\/\/velve\.dev$/m);
+  });
 });
