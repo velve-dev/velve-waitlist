@@ -195,6 +195,7 @@ describe("legal check", () => {
     "src/content/legal.ts": "export const imprint = {};\n",
     "src/app/imprint/page.tsx": "export default function P() { return null; }\n",
     "src/app/privacy/page.tsx": "export default function P() { return null; }\n",
+    "src/app/accessibility/page.tsx": "export default function P() { return null; }\n",
   };
 
   it("passes an indexable build once every placeholder is gone", () => {
@@ -207,6 +208,14 @@ describe("legal check", () => {
 
   it("reads the switch the way the server does", () => {
     expect(runLegal(sandbox({}), " true\n")).toBe(1);
+  });
+
+  it("fails on a placeholder in the accessibility page", () => {
+    const root = sandbox({
+      ...finished,
+      "src/app/accessibility/page.tsx": "const x = '[TODO] y';\n",
+    });
+    expect(runLegal(root, "true")).toBe(1);
   });
 
   it("fails on a placeholder in the privacy page", () => {

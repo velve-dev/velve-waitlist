@@ -98,11 +98,11 @@ Confirm email, unsubscribe confirm, unsubscribed, invalid link, broken confirmat
 | Invalid link        | Lucide `link-2-off` |
 | 404 and 500         | Lucide `search-x`   |
 
-## Imprint and privacy
+## Imprint, privacy and accessibility
 
 - Article max 600 px, gap 40. Title block centred, gap 12: `h1` 40 px as on the main page, subline 16 px muted.
 - Imprint sections: gap 8, heading 12 px weight 500 tracking 0.04em uppercase muted, body 16 px line height 1.65 (address and contact primary, liability and copyright muted).
-- Privacy: Geist Mono 12 px faint date under the subline. Sections with 20 px weight 600 headings, body 16 px line height 1.65 muted, links `#B8A6FF`.
+- Privacy and accessibility: Geist Mono 12 px faint date under the subline. Sections with 20 px weight 600 headings, body 16 px line height 1.65 muted, links `#B8A6FF`.
 
 ## Footer
 

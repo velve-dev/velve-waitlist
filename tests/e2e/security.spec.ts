@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { confirmed, confirmPrompt } from "../../src/content/copy";
-import { imprint, privacy } from "../../src/content/legal";
+import { accessibility, imprint, privacy } from "../../src/content/legal";
 import { mockApiKey } from "../support/brevo-mock";
 import { brevoMockUrl, e2eHealthToken, e2eWebhookSecret } from "../support/e2e-env";
 import {
@@ -21,6 +21,7 @@ const pages = [
   "/",
   "/imprint",
   "/privacy",
+  "/accessibility",
   "/unsubscribed",
   "/unsubscribe/broken",
   "/confirm/broken",
@@ -280,6 +281,19 @@ for (const viewport of viewports) {
     }
     await expectNoSeriousA11yViolations(page);
     await saveScreen(page, `privacy-${viewport.width}`);
+    const response = await page.goto("/accessibility");
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1, name: accessibility.title })).toBeVisible();
+    await expect(page.getByText(accessibility.updated)).toBeVisible();
+    for (const section of accessibility.sections) {
+      await expect(page.getByRole("heading", { level: 2, name: section.heading })).toBeVisible();
+    }
+    await expect(
+      page.getByRole("main").getByRole("link", { name: "hello@velve.dev" }),
+    ).toHaveAttribute("href", "mailto:hello@velve.dev");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+    await expectNoSeriousA11yViolations(page);
+    await saveScreen(page, `accessibility-${viewport.width}`);
   });
 }
 

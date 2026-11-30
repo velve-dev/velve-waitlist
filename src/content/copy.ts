@@ -29,6 +29,7 @@ export const footer = {
   legalHeading: "Legal",
   imprint: "Imprint",
   privacy: "Privacy",
+  accessibility: "Accessibility",
   cookies: "No cookies were harmed in the making of this page. There were none.",
   copyright: "© 2026 Levo Studio",
   wordmark: "velve",

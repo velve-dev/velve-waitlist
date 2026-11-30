@@ -69,3 +69,32 @@ export const privacy = {
     },
   ],
 } as const;
+
+export const accessibility = {
+  title: "Accessibility",
+  subline:
+    "Everyone should be able to join the waitlist, whatever device or assistive technology they use.",
+  updated: "last updated 30 nov 2026",
+  sections: [
+    {
+      heading: "Our target",
+      text: "This website aims to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA, the level the European standard EN 301 549 refers to. This covers every page of the site.",
+    },
+    {
+      heading: "How we check it",
+      text: "Every change runs automated accessibility checks with axe on every page and state, at screen widths of 375, 768 and 1280 pixels, before it can go live. Automated tests also check that keyboard focus stays visible and moves to new messages, and that animations stop when your device asks for reduced motion. We have not tested the site with a screen reader yet.",
+    },
+    {
+      heading: "Known limitations",
+      text: "Automated checks cannot find every barrier. The emails we send are not covered by them, and the confirm and unsubscribe buttons need JavaScript. We know of no other barriers.",
+    },
+    {
+      heading: "Report a barrier",
+      text: "If something on this site is hard or impossible for you to use, write to hello@velve.dev. We reply within two weeks and tell you how we will fix it or how else we can help.",
+    },
+    {
+      heading: "If our answer does not help",
+      text: "In Germany, the market surveillance authority of the federal states for the accessibility of products and services (MLBF) in Magdeburg oversees accessibility requirements and takes complaints.",
+    },
+  ],
+} as const;

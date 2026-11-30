@@ -38,6 +38,23 @@ const linkedTerms: Record<string, string> = {
   "+49 176 61028522": "tel:+4917661028522",
 };
 
+export function TextSections({
+  sections,
+}: {
+  sections: readonly { heading: string; text: string }[];
+}) {
+  return sections.map((section) => (
+    <section key={section.heading} className="flex flex-col gap-2">
+      <h2 className="m-0 text-20 leading-[1.35] font-semibold tracking-[-0.01em]">
+        {section.heading}
+      </h2>
+      <p className="m-0 text-16 leading-[1.65] text-muted">
+        <LinkedText text={section.text} linkClass="text-link underline" />
+      </p>
+    </section>
+  ));
+}
+
 export function LinkedText({ text, linkClass }: { text: string; linkClass: string }) {
   const pattern = new RegExp(
     `(${Object.keys(linkedTerms)
