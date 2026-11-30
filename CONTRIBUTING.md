@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for looking. Velve is pre-launch and this repository is maintained by Levo Studio, so outside pull requests may sit for a while. Issues are welcome.
+Thanks for looking. Velve is pre-launch and built by two people in their spare time, so every issue and pull request helps. We answer within a week, not always with a fix, but always with a reply. Security issues go through [`SECURITY.md`](SECURITY.md), not through public issues.
 
 How the app works is described in [`docs/guide/`](docs/guide/README.md), and why it works that way in [`docs/decisions.md`](docs/decisions.md). This page lists the rules every change follows.
 
@@ -9,6 +9,7 @@ How the app works is described in [`docs/guide/`](docs/guide/README.md), and why
 - Everything in the repository is English: code, docs, commits and UI.
 - Nothing in the browser may contact a third party, set a cookie or write to storage. Brevo, reached from the server only, is the single external service.
 - Never print, log or paste a secret, a token, an email address, a name or an IP address.
+- Use whatever tools you like. You are responsible for every line you submit and should be able to explain it. Pull requests nobody has read are not merged.
 
 ## Design source
 
