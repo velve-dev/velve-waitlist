@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, CheckCheck, Link2Off, MailCheck } from "lucide-react";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import {
   alreadyIn,
   brokenConfirmLink,
@@ -93,6 +93,7 @@ function AlreadyInNotice({ titleRef }: { titleRef: RefObject<HTMLHeadingElement 
 export function ConfirmPrompt({ token }: { token: string }) {
   const [step, setStep] = useState<Step>({ kind: "asking" });
   const resultTitle = useRef<HTMLHeadingElement>(null);
+  const alertId = useId();
 
   useEffect(() => {
     resultTitle.current?.focus();
@@ -143,12 +144,17 @@ export function ConfirmPrompt({ token }: { token: string }) {
           type="button"
           onClick={() => void confirm()}
           disabled={step.kind === "sending"}
+          aria-describedby={step.kind === "rateLimited" ? alertId : undefined}
           className="mt-6 h-12 w-full cursor-pointer rounded border-0 bg-accent-fill px-5 font-sans text-14 font-semibold text-on-accent desk:h-10 desk:w-auto"
         >
           {confirmPrompt.confirm}
         </button>
         {step.kind === "rateLimited" && (
-          <p role="alert" className="m-0 pt-2 text-13 leading-normal font-medium text-warning">
+          <p
+            id={alertId}
+            role="alert"
+            className="m-0 pt-2 text-13 leading-normal font-medium text-warning"
+          >
             {formErrors.rateLimited}
           </p>
         )}

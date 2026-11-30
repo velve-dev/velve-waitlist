@@ -5,6 +5,7 @@ import {
   brokenUnsubscribeLink,
   confirmed,
   confirmPrompt,
+  formErrors,
   notFound,
   serverError,
   unsubscribe,
@@ -105,6 +106,35 @@ test("a replayed confirmation POST is idempotent and other sites cannot send one
     (mail) => mail.subject === "You're on the Velve waitlist",
   );
   expect(welcomes).toHaveLength(1);
+});
+
+test("a rate-limited confirmation says so under the button and allows a retry", async ({
+  page,
+  request,
+}) => {
+  const email = uniqueEmail("limited");
+  await signUp(page, email);
+  const link = linkFrom(
+    await waitForMail(email, "Confirm your spot on the Velve waitlist"),
+    "/confirm",
+  );
+  const network = { "x-forwarded-for": "10.203.0.1" };
+  await page.setExtraHTTPHeaders(network);
+  await page.goto(link);
+  for (let attempt = 0; attempt < 29; attempt += 1) {
+    await request.get("/unsubscribe/not-a-token", { headers: network });
+  }
+  const confirmButton = page.getByRole("button", { name: confirmPrompt.confirm });
+  await confirmButton.click();
+  const alert = page.getByRole("main").getByRole("alert");
+  await expect(alert).toHaveText(formErrors.rateLimited);
+  await expect(confirmButton).toBeEnabled();
+  await expect(confirmButton).toHaveAttribute(
+    "aria-describedby",
+    (await alert.getAttribute("id"))!,
+  );
+  expect(await contactExists(email)).toBe(false);
+  await expectNoSeriousA11yViolations(page);
 });
 
 test("link pages send no referrer to other sites", async ({ page }) => {
