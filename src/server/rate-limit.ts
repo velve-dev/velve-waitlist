@@ -14,7 +14,12 @@ export class WindowLimiter {
     private readonly windowMs: number,
   ) {}
 
+  get trackedKeys(): number {
+    return this.windows.size;
+  }
+
   hit(key: string, now: number): LimitDecision {
+    this.forgetExpired(now);
     const current = this.windows.get(key);
     if (current === undefined || current.resetAt <= now) {
       this.remember(key, { count: 1, resetAt: now + this.windowMs });
@@ -32,6 +37,13 @@ export class WindowLimiter {
     if (current === undefined) return;
     if (current.count <= 1) this.windows.delete(key);
     else current.count -= 1;
+  }
+
+  private forgetExpired(now: number) {
+    for (const [key, window] of this.windows) {
+      if (window.resetAt > now) return;
+      this.windows.delete(key);
+    }
   }
 
   private remember(key: string, window: { count: number; resetAt: number }) {

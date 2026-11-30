@@ -74,6 +74,27 @@ describe("rate limits", () => {
     expect(limiter.hit("a", 60_000).allowed).toBe(true);
   });
 
+  it("forgets every hashed key once its window has passed", () => {
+    const limiter = new WindowLimiter(1, 60_000);
+    limiter.hit("a", 0);
+    limiter.hit("b", 30_000);
+    expect(limiter.trackedKeys).toBe(2);
+    limiter.hit("c", 60_000);
+    expect(limiter.trackedKeys).toBe(2);
+    limiter.hit("c", 90_000);
+    expect(limiter.trackedKeys).toBe(1);
+    expect(limiter.hit("a", 90_000).allowed).toBe(true);
+  });
+
+  it("keeps a released key's window until it passes", () => {
+    const limiter = new WindowLimiter(2, 60_000);
+    limiter.hit("a", 0);
+    limiter.hit("a", 1);
+    limiter.release("a");
+    expect(limiter.hit("a", 2).allowed).toBe(true);
+    expect(limiter.hit("a", 3)).toEqual({ allowed: false, retryAfterSeconds: 60 });
+  });
+
   it("caps sends per UTC day and resets at midnight", () => {
     const counter = new DailyCounter(1);
     const morning = Date.UTC(2026, 9, 18, 8);
