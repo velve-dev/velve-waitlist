@@ -86,7 +86,7 @@ export const accessibility = {
     },
     {
       heading: "Known limitations",
-      text: "Automated checks cannot find every barrier. The emails we send are not covered by them, and the confirm and unsubscribe buttons need JavaScript. We know of no other barriers.",
+      text: "Automated checks cannot find every barrier. The emails we send are not covered by them, and the sign-up form and the confirm and unsubscribe buttons need JavaScript. We know of no other barriers.",
     },
     {
       heading: "Report a barrier",

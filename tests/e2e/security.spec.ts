@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { confirmed, confirmPrompt } from "../../src/content/copy";
+import { confirmed, confirmPrompt, form } from "../../src/content/copy";
 import { accessibility, imprint, privacy } from "../../src/content/legal";
 import { mockApiKey } from "../support/brevo-mock";
 import { brevoMockUrl, e2eHealthToken, e2eWebhookSecret } from "../support/e2e-env";
@@ -296,6 +296,19 @@ for (const viewport of viewports) {
     await saveScreen(page, `accessibility-${viewport.width}`);
   });
 }
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the accessibility statement names the sign-up form as needing it", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: form.submit })).toBeDisabled();
+    const limitations = accessibility.sections.find(
+      (section) => section.heading === "Known limitations",
+    );
+    expect(limitations?.text).toContain("the sign-up form");
+  });
+});
 
 test("server action probes are turned away before they reach Next", async ({ request }) => {
   for (const path of [

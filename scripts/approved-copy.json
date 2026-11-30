@@ -110,7 +110,7 @@
   "How we check it",
   "Every change runs automated accessibility checks with axe on every page and state, at screen widths of 375, 768 and 1280 pixels, before it can go live. Automated tests also check that keyboard focus stays visible and moves to new messages, and that animations stop when your device asks for reduced motion. We have not tested the site with a screen reader yet.",
   "Known limitations",
-  "Automated checks cannot find every barrier. The emails we send are not covered by them, and the confirm and unsubscribe buttons need JavaScript. We know of no other barriers.",
+  "Automated checks cannot find every barrier. The emails we send are not covered by them, and the sign-up form and the confirm and unsubscribe buttons need JavaScript. We know of no other barriers.",
   "Report a barrier",
   "If something on this site is hard or impossible for you to use, write to hello@velve.dev. We reply within two weeks and tell you how we will fix it or how else we can help.",
   "If our answer does not help",
