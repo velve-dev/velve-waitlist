@@ -54,7 +54,7 @@ All transitions use `cubic-bezier(.2,.6,.25,1)`: 120 ms for hover and focus, 180
 
 **Pill:** inline-flex, gap 8, height 32, padding `0 12px`, radius 8, card fill, hairline border, Geist Mono 12 px weight 500, tracking -0.01em. `$` faint, command primary, `live` in status-live with a 6 px dot (radius 3 in a 10 px box) and 6 px gap. Hidden from screen readers.
 
-**Heading block:** gap 12. `h1` 40 px, weight 600, line height 1.1, tracking -0.025em. Subline 16 px, weight 400, line height 1.5, muted.
+**Heading block:** gap 12. `h1` 28 px, line height 1.15, tracking -0.02em on mobile; 40 px, line height 1.1, tracking -0.025em from 720 px; weight 600, balanced over its lines. Subline 16 px, weight 400, line height 1.5, muted.
 
 **Form:** column with gap 12. Labels are visually hidden ("First name, optional", "Email").
 
