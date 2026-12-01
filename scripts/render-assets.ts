@@ -22,11 +22,11 @@ html,body{margin:0;width:1200px;height:630px;background:#050509;color:#F1F0F4;fo
 .card{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px}
 .pill{display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 22px;border-radius:14px;background:#09090D;border:1px solid #1A1922;font-family:"Geist Mono";font-size:22px;font-weight:500}
 .prompt{color:#8B8797}.live{color:#3FAF6B;display:inline-flex;align-items:center;gap:10px}.dot{width:10px;height:10px;border-radius:50%;background:#3FAF6B}
-h1{margin:0;font-size:76px;font-weight:600;letter-spacing:-0.025em;line-height:1.1}
+h1{margin:0;max-width:1000px;text-align:center;text-wrap:balance;font-size:64px;font-weight:600;letter-spacing:-0.025em;line-height:1.1}
 p{margin:0;font-size:30px;color:#8B8797}
 </style></head><body><div class="card">${mark(56, "#F1F0F4")}
 <div class="pill"><span class="prompt">$</span><span>git push origin main</span><span class="live"><span class="dot"></span>live</span></div>
-<div style="display:flex;flex-direction:column;align-items:center;gap:18px"><h1>Security without shortcuts.</h1><p>Deploys as simple as a git push.</p></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:18px"><h1>Hosting you can check, not just trust.</h1><p>Deploys as simple as a git push.</p></div>
 </div></body></html>`;
 
 const outputs = [
