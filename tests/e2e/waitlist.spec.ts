@@ -26,7 +26,7 @@ for (const viewport of viewports) {
     test("empty state keeps the button disabled", async ({ page }) => {
       await page.goto("/");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        "Security without shortcuts.",
+        "Hosting you can check, not just trust.",
       );
       await expect(page.getByRole("button", { name: form.submit })).toBeDisabled();
       const placeholder =

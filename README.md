@@ -4,7 +4,7 @@
 
 <h1 align="center">Velve waitlist</h1>
 
-<p align="center"><strong>Security without shortcuts. Deploys as simple as a git push.</strong></p>
+<p align="center"><strong>Hosting you can check, not just trust. Deploys as simple as a git push.</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>

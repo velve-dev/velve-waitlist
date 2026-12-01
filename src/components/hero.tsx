@@ -11,7 +11,7 @@ export function Hero({ children }: { children: ReactNode }) {
       <div className="flex w-full max-w-[540px] flex-col items-center gap-10 text-center">
         <CommandPill />
         <div className="flex flex-col gap-3">
-          <h1 className="m-0 text-40 leading-[1.1] font-semibold tracking-[-0.025em]">
+          <h1 className="m-0 text-28 leading-[1.15] font-semibold tracking-[-0.02em] text-balance desk:text-40 desk:leading-[1.1] desk:tracking-[-0.025em]">
             {hero.heading}
           </h1>
           <p className="m-0 text-16 leading-normal text-muted">{hero.subline}</p>

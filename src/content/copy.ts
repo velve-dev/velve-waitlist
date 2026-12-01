@@ -1,12 +1,12 @@
 // Every user-facing string on the site, approved word for word.
 
 export const meta = {
-  title: "Velve · Security without shortcuts",
+  title: "Velve · Hosting you can check",
   description: "Deploys as simple as a git push. Join the Velve waitlist.",
 } as const;
 
 export const hero = {
-  heading: "Security without shortcuts.",
+  heading: "Hosting you can check, not just trust.",
   subline: "Deploys as simple as a git push.",
 } as const;
 
